@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light"><title>XORUS — переход к задаче</title>
+<style>
+@font-face{font-family:Inter;src:url('./assets/font/inter-cyrillic-wght-normal.woff2') format('woff2');font-weight:100 900;font-display:swap;unicode-range:U+0400-052F,U+2116}
+@font-face{font-family:Inter;src:url('./assets/font/inter-latin-wght-normal.woff2') format('woff2');font-weight:100 900;font-display:swap;unicode-range:U+0000-024F,U+2000-206F,U+20BD}
+:root{color:#141414;background:#f0f0ef;font:16px Inter,system-ui,sans-serif;--line:#c9c9c8;--gray:#525251;--paper:#f0f0ef;--ink:#141414}
+*{box-sizing:border-box}body{margin:0}button,a{color:inherit;font:inherit}button{cursor:pointer}button:focus-visible,a:focus-visible{outline:2px solid #252525;outline-offset:4px}
+.wrap{width:min(calc(100% - 34px),790px);margin-inline:auto}
+.top{display:flex;justify-content:space-between;align-items:center;min-height:65px;border-bottom:1px solid var(--ink)}
+.logo{font-size:19px;font-weight:860;letter-spacing:-.08em;text-decoration:none;min-height:44px;display:inline-flex;align-items:center;gap:7px}.logo svg{width:17px}
+.top span{font-size:11px;color:var(--gray)}
+main{padding:30px 0 42px}.lead{display:flex;align-items:end;justify-content:space-between;gap:8px;margin-bottom:16px}
+h1,h2,p{margin:0}.lead h1{font-size:clamp(2.7rem,9vw,5.25rem);font-weight:760;letter-spacing:-.095em;line-height:1}.lead p{font-size:.77rem;white-space:nowrap;color:var(--gray);margin-bottom:5px}
+.list{border-top:1px solid var(--ink);list-style:none;padding:0;margin:0}
+.list>li{border-bottom:1px solid var(--line)}
+.list button{width:100%;border:0;background:transparent;display:block;padding:0;text-align:left}
+.list button:hover .head{background:#e5e5e3}
+.head{display:grid;grid-template-columns:33px minmax(0,1fr) max-content;gap:10px;padding:15px 3px;align-items:start;background:var(--paper)}
+.glyph{width:31px;height:31px;display:grid;place-items:center;border:1px solid #b5b5b4;border-radius:4px;margin-top:1px}.glyph svg{width:17px;height:17px}
+.label,.meta{display:block;color:var(--gray);font-size:.73rem;line-height:1.35}
+.title{display:block;margin:4px 0 5px;font-size:clamp(.99rem,3.8vw,1.3rem);font-weight:720;letter-spacing:-.047em;line-height:1.16;overflow-wrap:anywhere}
+.price{font-size:.94rem;font-weight:720;font-variant-numeric:tabular-nums;letter-spacing:-.035em;margin-top:17px}
+.instruction,.footer{font-size:.74rem;line-height:1.55;color:var(--gray);margin-top:15px}
+.back{background:none;border:0;text-decoration:underline;text-underline-offset:4px;font-size:.82rem;padding:0 10px 0 0;min-height:44px;margin:-8px 0 12px}
+.detail .head{border-top:1px solid var(--ink);border-bottom:1px solid var(--line);padding-block:20px;align-items:center}
+.detail .title{font-size:clamp(1.3rem,5vw,2.4rem)}
+.detail .price{margin-top:0;font-size:clamp(1rem,3.5vw,1.6rem)}
+.brief{max-width:54ch;padding:23px 0}.brief h2{font-size:1.07rem;margin-bottom:10px;letter-spacing:-.035em}.brief p{font-size:.94rem;line-height:1.6;color:#353535}
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin:0}.facts>div{padding:12px 0}.facts dt{font-size:.74rem;color:var(--gray)}.facts dd{font-weight:650;margin:4px 5px 0 0}
+.footer{border-top:1px solid var(--line);padding-top:12px}
+::view-transition-group(*){animation-duration:230ms;animation-timing-function:cubic-bezier(.22,.72,.24,1)}
+::view-transition-old(root),::view-transition-new(root){animation-duration:150ms}
+@media(prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation-duration:0ms!important}}
+@media(max-width:350px){.head{gap:7px;grid-template-columns:27px minmax(0,1fr) max-content}.glyph{width:25px;height:25px}}
+</style></head>
+<body>
+<header class="wrap top"><a class="logo" href="./motion.html" aria-label="XORUS, все задачи"><svg viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" d="M1 3h5l4 4.5L14 3h5l-6.5 7L19 17h-5l-4-4.5L6 17H1l6.5-7z"/></svg>XORUS</a><span>ПРОТОТИП ПЕРЕХОДА</span></header>
+<main class="wrap" id="screen"></main>
+<noscript><p class="wrap">Чтобы проверить переход, включи JavaScript.</p></noscript>
+<script>
+const jobs=[
+ ['Афиша школьного театра','Дизайн','1 800 ₽','до 26 декабря','Сделать афишу в двух форматах: для публикации в соцсетях и для печати A3. Название спектакля, время и логотип театра будут в исходниках.','Один вариант + одна доработка'],
+ ['Telegram-бот с расписанием','Боты','3 500 ₽','до 4 января','Нужен бот книжного клуба: показать ближайшие встречи и дать организатору возможность менять расписание. Начнём с одной группы и часового пояса Москвы.','Демо-бот + инструкция по запуску'],
+ ['Ролик о музее из готовых кадров','Монтаж','2 200 ₽','до 24 декабря','Собрать вертикальный ролик до 45 секунд: музей пришлёт кадры с выставки. Добавить титр с названием и дату закрытия.','Видео MP4, 9:16'],
+ ['Три аватарки книжного клуба','Дизайн','1 500 ₽','до 20 декабря','Нарисовать три аватарки в одном стиле для разных читательских групп. Должны читаться даже в маленьком кружке.','Три PNG, 512 × 512']
+];
+const glyphs={Дизайн:'M8 1 15 8 8 15 1 8Z M8 5 5 8l3 3 3-3Z',Боты:'M2 3h12v10H2z M5 6v4h2V6z M9 6v4h2V6z',Монтаж:'M2 12h2v3H2z M6 7h2v8H6z M10 3h2v12h-2z M14 6h2v9h-2z'};
+const root=document.querySelector('#screen');
+const head=(j,id,named=false)=>'<span class="head"'+(named?' style="view-transition-name:task-'+id+'"':'')+'><span class="glyph" aria-hidden="true"><svg viewBox="0 0 16 16" fill="currentColor" fill-rule="evenodd"><path d="'+glyphs[j[1]]+'"/></svg></span><span><span class="label">'+j[1]+'</span><span class="title">'+j[0]+'</span><span class="meta">Онлайн · '+j[3]+'</span></span><strong class="price">'+j[2]+'</strong></span>';
+let shown=null,position=0,fromList=false;
+function render(id,focus=false,returnTo=null){
+ shown=id;let j=jobs[id];
+ root.innerHTML=Number.isInteger(id)&&j?'<div class="detail"><button class="back" data-back>К задачам</button><h1 tabindex="-1">'+head(j,id,true)+'</h1><section class="brief"><h2>Что нужно сделать</h2><p>'+j[4]+'</p></section><dl class="facts"><div><dt>Результат</dt><dd>'+j[5]+'</dd></div><div><dt>Формат</dt><dd>Удалённо</dd></div></dl><p class="footer">Это пробный экран. Отклики и платежи здесь отключены.</p></div>':'<header class="lead"><h1 tabindex="-1">Задачи</h1><p>'+jobs.length+' открыто</p></header><ul class="list">'+jobs.map((it,n)=>'<li><button data-id="'+n+'">'+head(it,n,n===returnTo)+'</button></li>').join('')+'</ul><p class="instruction">Нажми на любую задачу, чтобы посмотреть переход.</p>';
+ window.scrollTo(0,id===null?position:0);
+ if(focus)(returnTo!==null?root.querySelector('[data-id="'+returnTo+'"]'):null)?.focus({preventScroll:true});
+ if(focus&&(id!==null||returnTo===null))root.querySelector('h1')?.focus({preventScroll:true});
+}
+function swap(id){
+ if(shown===id)return;
+ let prev=shown;
+ if(prev===null){
+  position=window.scrollY;
+  root.querySelector('[data-id="'+id+'"] .head')?.style.setProperty('view-transition-name','task-'+id);
+  root.querySelectorAll('.head').forEach((el,k)=>{if(k!==id)el.style.removeProperty('view-transition-name')});
+ }
+ const update=()=>render(id,true,id===null?prev:null);
+ if(document.startViewTransition&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.startViewTransition(update);else update();
+}
+function route(){return /^#[0-3]$/.test(location.hash)?Number(location.hash.at(1)):null}
+if('scrollRestoration' in history)history.scrollRestoration='manual';
+root.addEventListener('click',e=>{
+ const item=e.target.closest('button');
+ if(item?.dataset.id!==undefined){
+  const id=Number(item.dataset.id);fromList=true;
+  history.pushState({fromList:true},'', '#'+id);swap(id);
+ }else if(item?.hasAttribute('data-back')){
+  if(fromList||history.state?.fromList)history.back();
+  else{history.replaceState(null,'',location.pathname+location.search);swap(null)}
+ }
+});
+window.addEventListener('popstate',()=>{fromList=Boolean(history.state?.fromList);swap(route())});
+render(route());
+</script>
+</body></html>
