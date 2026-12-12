@@ -24,6 +24,7 @@ h1,h2,p{margin:0}.lead h1{font-size:clamp(2.7rem,9vw,5.25rem);font-weight:760;le
 .price{font-size:.94rem;font-weight:720;font-variant-numeric:tabular-nums;letter-spacing:-.035em;margin-top:17px}
 .instruction,.footer{font-size:.74rem;line-height:1.55;color:var(--gray);margin-top:15px}
 .back{background:none;border:0;text-decoration:underline;text-underline-offset:4px;font-size:.82rem;padding:0 10px 0 0;min-height:44px;margin:-8px 0 12px}
+.detail-toggle{width:100%;border:0;background:transparent;padding:0;display:block;text-align:left}.detail-toggle:hover .head{background:#e5e5e3}
 .detail .head{border-top:1px solid var(--ink);border-bottom:1px solid var(--line);padding-block:20px;align-items:center}
 .detail .title{font-size:clamp(1.3rem,5vw,2.4rem)}
 .detail .price{margin-top:0;font-size:clamp(1rem,3.5vw,1.6rem)}
@@ -52,7 +53,7 @@ const head=(j,id,named=false)=>'<span class="head"'+(named?' style="view-transit
 let shown=null,position=0,fromList=false;
 function render(id,focus=false,returnTo=null){
  shown=id;let j=jobs[id];
- root.innerHTML=Number.isInteger(id)&&j?'<div class="detail"><button class="back" data-back>К задачам</button><h1 tabindex="-1">'+head(j,id,true)+'</h1><section class="brief"><h2>Что нужно сделать</h2><p>'+j[4]+'</p></section><dl class="facts"><div><dt>Результат</dt><dd>'+j[5]+'</dd></div><div><dt>Формат</dt><dd>Удалённо</dd></div></dl><p class="footer">Это пробный экран. Отклики и платежи здесь отключены.</p></div>':'<header class="lead"><h1 tabindex="-1">Задачи</h1><p>'+jobs.length+' открыто</p></header><ul class="list">'+jobs.map((it,n)=>'<li><button data-id="'+n+'">'+head(it,n,n===returnTo)+'</button></li>').join('')+'</ul><p class="instruction">Нажми на любую задачу, чтобы посмотреть переход.</p>';
+ root.innerHTML=Number.isInteger(id)&&j?'<div class="detail"><button class="back" data-back>К задачам</button><h1 tabindex="-1"><button class="detail-toggle" data-back aria-label="'+j[0]+' — свернуть">'+head(j,id,true)+'</button></h1><section class="brief"><h2>Что нужно сделать</h2><p>'+j[4]+'</p></section><dl class="facts"><div><dt>Результат</dt><dd>'+j[5]+'</dd></div><div><dt>Формат</dt><dd>Удалённо</dd></div></dl><p class="footer">Это пробный экран. Отклики и платежи здесь отключены.</p></div>':'<header class="lead"><h1 tabindex="-1">Задачи</h1><p>'+jobs.length+' открыто</p></header><ul class="list">'+jobs.map((it,n)=>'<li><button data-id="'+n+'">'+head(it,n,n===returnTo)+'</button></li>').join('')+'</ul><p class="instruction">Нажми на задачу, чтобы открыть. Нажми ещё раз, чтобы свернуть.</p>';
  window.scrollTo(0,id===null?position:0);
  if(focus)(returnTo!==null?root.querySelector('[data-id="'+returnTo+'"]'):null)?.focus({preventScroll:true});
  if(focus&&(id!==null||returnTo===null))root.querySelector('h1')?.focus({preventScroll:true});
