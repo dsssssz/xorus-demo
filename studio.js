@@ -75,7 +75,13 @@ function catalog(){
  const rows=(cards)=>`<div class="grid">${cards.map(card).join('')}</div>`;
  return (showHero?hero:'')+`<section class="frame content catalog" id="catalog"><div class="catalog-top"><div><h2>Задачи</h2></div><span class="tag">${jobs.length} в каталоге</span></div><div class="category-rail" aria-label="Категории">${rail}</div>${filterBar(criteria)}${jobs.length?(showHero?rows(jobs.slice(0,4))+showcase(true)+rows(jobs.slice(4)):rows(jobs)):note('Таких задач пока нет.')}</section>`;
 }
-function login(){return box('Войти',panel('Выбери тестовую роль',note('Без SMS и регистрации. Чтобы сравнить два отклика, откликнись как Мира и Алекс на одну задачу, затем выбери заказчика.')+form('role',select('Роль','value',roleNames,state.role)+btn('Продолжить'))));}
+const demoRoles={
+ teen:['Мира','Исполнитель'],teen2:['Алекс','Исполнитель'],client:['Студия Линия','Заказчик'],parent:['Родитель Миры','Заказы без доступа к чатам'],mod:['Модератор','Проверка задач и жалоб']
+};
+function login(){
+ const slot=(r)=>form('role',`<input type="hidden" name="value" value="${r}"><button type="submit" class="role-pick"><span><strong>${h(demoRoles[r][0])}</strong><small>${h(demoRoles[r][1])}</small></span><span class="role-pick-action">${state.role===r?'Текущая':'Выбрать'}</span></button>`);
+ return accountPage(state.role?'Сменить роль':'Кабинет',`<p class="account-intro">Выбери, за кого зайти в демо. Регистрация и SMS не нужны.</p><div class="role-picker">${Object.keys(demoRoles).map(slot).join('')}</div>${state.role?link('me','Вернуться в кабинет','account-return'):''}`);
+}
 function taskDetailBox(j,body){
  const hasOrigin=taskOrigin?.job===j.id;
  return `<div class="frame content narrow task-detail"><a href="#catalog" class="backlink task-back" data-return-task>К задачам</a><header class="heading" data-motion="${h(j.id)}"><h1>${hasOrigin?`<button type="button" data-return-task class="task-collapse" title="Свернуть задачу">${h(j.title)}</button>`:h(j.title)}</h1></header>${flash?`<p class="flag" role="status">${h(flash)}</p>`:''}${body}</div>`;
@@ -131,23 +137,50 @@ const viewerIdentity=(role)=>{
  const p=profileFor(state,role),kind=p.avatar==='custom'&&!p.shared?'initials':p.avatar;
  return `<div class="avatar-line">${avatarView(kind,p.nick,p.photo)}<strong>${h(p.nick)}</strong></div>`;
 };
+function accountPage(title,body){
+ return `<div class="frame content narrow account-view"><header class="account-title"><h1>${h(title)}</h1></header>${flash?`<p class="flag" role="status">${h(flash)}</p>`:''}${body}</div>`;
+}
 function profileEdit(){
- if(!state.role)return login();
+ if(!Object.hasOwn(roleNames,state.role))return login();
  const p=profileFor(state,state.role),opts={...avatarOptions,...(p.avatar==='custom'?{custom:{label:'Текущая фотография'}}:{})};
  const views=Object.entries(opts).map(([v,{label}])=>`<label class="avatar-option"><input type="radio" name="avatar" value="${v}"${v===p.avatar?' checked':''} aria-label="${h(label)}">${avatarView(v,p.nick,p.photo)}<span class="avatar-label">${h(label)}</span></label>`).join('');
- return box('Редактировать профиль',panel('Никнейм и аватар',`<p id="profile-error" class="flag" role="alert" hidden></p>${form('saveProfile',field('Никнейм','nick','value="'+h(p.nick)+'" minlength="2" maxlength="32" required autocomplete="nickname"')+`<fieldset class="avatar-field"><legend>Готовые аватары</legend><div class="avatar-options">${views}</div></fieldset>`+field('Свой аватар','photo','type="file" accept="image/jpeg,image/png,image/webp"')+`<label class="check"><input type="checkbox" name="share" value="1"${p.avatar!=='custom'||p.shared?' checked':''}><span>Показывать загруженный аватар другим</span></label>`+note('Используй иллюстрацию или картинку, которой можешь делиться. В демо изменения остаются в этом браузере.')+btn('Сохранить профиль'),'')}${link('me','Вернуться в кабинет','backlink')}`));
+ const avatarCaption=p.avatar==='custom'&&p.shared?'Аватар видят другие участники демо':'Так ты видишь свой аватар';
+ return accountPage('Редактировать профиль',`<div class="editor-preview">${avatarView(p.avatar,p.nick,p.photo)}<div><strong>${h(p.nick)}</strong><small>${h(avatarCaption)}</small></div></div><p id="profile-error" class="flag" role="alert" hidden></p>${form('saveProfile',field('Никнейм','nick','value="'+h(p.nick)+'" minlength="2" maxlength="32" required autocomplete="nickname"')+`<fieldset class="avatar-field"><legend>Готовые аватары</legend><div class="avatar-options">${views}</div></fieldset>`+field('Свой аватар','photo','type="file" accept="image/jpeg,image/png,image/webp"')+`<label class="check"><input type="checkbox" name="share" value="1"${p.avatar!=='custom'||p.shared?' checked':''}><span>Показывать загруженный аватар другим</span></label>`+note('Файл JPG, PNG или WebP до 8 МБ. Для демо используй иллюстрацию без личных данных.')+`<div class="editor-actions">${btn('Сохранить профиль')}${link('me','Отмена','account-return')}</div>`)}`);
 }
-const profileCard=()=>{const p=profileFor(state,state.role);return `<section class="panel profile-card"><div class="profile-heading">${avatarView(p.avatar,p.nick,p.photo)}<div><p class="eyebrow">Демо-профиль</p><h2>${h(p.nick)}</h2><p class="profile-role">${h(roleNames[state.role])}</p></div></div><div class="profile-actions">${link('profile','Изменить профиль','btn')}${link('login','Сменить роль','btn quiet')}${state.role==='client'?link('new','Разместить заказ','btn quiet'):''}${toggle('logout','Выйти')}</div></section>`;};
+function accountOrder(j,r){
+ const o=state.offers[j.id],owner=r==='parent'?'teen':r;
+ const ap=applications(owner)[j.id];
+ const ownOffer=(!isTeen(owner)||person(o)===owner)?o:null;
+ const stage=offerState(ownOffer);
+ const bidCount=attendees(j.id).length;
+ const client=r==='client',teen=isTeen(r);
+ const next=teen?{sent:'Ответить на предложение',active:'Сдать работу',revision:'Ответить на доработку'}[stage]:client?{accepted:'Зарезервировать оплату (демо)',delivered:'Проверить результат',changes:'Уточнить условия'}[stage]:(r==='mod'&&stage==='disputed'?'Открыт спор':'');
+ const hint=next||(stage?statuses[stage]:isTeen(owner)?(ap?.sent?'Отклик отправлен':'Черновик отклика'):(j.status==='review'?'На модерации':j.status==='rejected'?'Не опубликован':bidCount?'Отклики: '+bidCount:'Откликов пока нет'));
+ const markup=`<span><strong>${h(j.title)}</strong><small${next?' class="action-needed"':''}>${h(hint)}</small></span><span class="order-price">${money(j.budget)}</span>`;
+ return {next:Boolean(next),row:r==='parent'?`<div class="account-order">${markup}</div>`:`<a class="account-order" href="#job/${h(j.id)}">${markup}</a>`};
+}
 function profile(){
- if(!state.role)return login();
- const jobs=state.jobs.filter(j=>isTeen()?applications()[j.id]||state.offers[j.id]&&person(state.offers[j.id])===state.role:state.role==='parent'?state.applications[j.id]||state.offers[j.id]&&person(state.offers[j.id])==='teen':attendees(j.id).length||state.offers[j.id]||j.id.length>5);
+ const r=state.role;
+ if(!Object.hasOwn(roleNames,r))return login();
+ const personCard=profileFor(state,r),unread=notices().filter(n=>!n.read).length;
+ const identity=`<header class="account-identity">${avatarView(personCard.avatar,personCard.nick,personCard.photo)}<div><div class="account-role">${h(demoRoles[r][1])}</div><h2>${h(personCard.nick)}</h2></div>${link('profile','Изменить профиль','account-edit')}</header>`;
+ const commands=`<nav class="account-links" aria-label="Действия аккаунта"><a class="account-inbox" href="#notifications">Уведомления${unread?`<span aria-label="новых: ${unread}">${unread}</span>`:''}</a>${link('login','Сменить роль')}${r==='client'?link('new','Разместить заказ'):''}</nav>`;
+ const jobs=state.jobs.filter(j=>isTeen(r)?applications()[j.id]||state.offers[j.id]&&person(state.offers[j.id])===r:r==='parent'?state.applications[j.id]||state.offers[j.id]&&person(state.offers[j.id])==='teen':attendees(j.id).length||state.offers[j.id]||j.id.length>5);
  const month=(stamp)=>new Date(stamp).toISOString().slice(0,7);
- const paid=jobs.filter(j=>state.offers[j.id]?.status==='paid'&&month(state.offers[j.id]?.paidAt||now())===month(now())&&(!isTeen()||person(state.offers[j.id])===state.role)).reduce((n,j)=>n+j.budget,0);
- const waiting=jobs.filter(j=>applications()[j.id]?.sent&&!state.offers[j.id]).length,active=jobs.filter(j=>['active','revision','delivered','hold','disputed'].includes(state.offers[j.id]?.status)&&(!isTeen()||person(state.offers[j.id])===state.role)).length;
- const kpis=isTeen()?panel('За месяц',`<div class="dashboard-kpis"><div><strong>${waiting}</strong><p>Отклики без ответа</p></div><div><strong>${active}</strong><p>Заказы в работе</p></div><div><strong>${money(paid)}</strong><p>Получено за месяц</p></div></div>`):'';
- const parent=state.role==='parent'?panel('Кабинет родителя',note('У демо-исполнителя 15 лет. Видны заказы, суммы, их статусы и число жалоб. Личные чаты не показываются.')+note('Жалобы: '+state.reports.length)+toggle('pause',state.paused?'Снять паузу':'Поставить аккаунт на паузу')):'';
- const list=jobs.map(j=>state.role==='parent'?note(j.title+' · '+money(j.budget)+' · '+(statuses[state.offers[j.id]?.status]||'Отклик')):card(j)).join('');
- return box('Кабинет',profileCard()+panel('Уведомления',link('notifications','Открыть уведомления ('+notices().filter(n=>!n.read).length+' новых)','btn quiet'))+kpis+parent+panel('Заказы и отклики',list||note('Здесь появятся твои отклики и заказы.'))+(state.role==='mod'?panel('Офлайн-заказы на проверке',state.jobs.filter(j=>j.status==='review').map(j=>`<article class="card">${link('job/'+j.id,j.title)}${note(j.city+' · '+money(j.budget))}${toggle('publishOffline','Одобрить и опубликовать',j.id)}${form('rejectOffline',area('Причина отклонения','text',160)+btn('Отклонить','quiet'),j.id)}</article>`).join('')||note('Очередь пуста.'))+panel('Ручная проверка жалоб',state.reports.map(r=>note('Жалоба на задачу №'+r.id+' · '+r.status)+(r.status==='На проверке'?toggle('resolveReport','Проверено: нет нарушения',r.id):'')).join('')||note('Очередь пуста.')):'')+panel('Данные на этом устройстве',form('reset',btn('Сбросить тестовые данные'))));
+ const paid=jobs.filter(j=>state.offers[j.id]?.status==='paid'&&month(state.offers[j.id]?.paidAt||now())===month(now())&&person(state.offers[j.id])===r).reduce((n,j)=>n+j.budget,0);
+ const waiting=jobs.filter(j=>applications()[j.id]?.sent&&!state.offers[j.id]).length,active=jobs.filter(j=>['active','revision','delivered','hold','disputed'].includes(state.offers[j.id]?.status)&&person(state.offers[j.id])===r).length;
+ const totals=isTeen(r)?`<dl class="account-totals" aria-label="Сводка"><div><dt>Тестовые выплаты за месяц</dt><dd>${money(paid)}</dd></div><div><dt>Заказы в работе</dt><dd>${active}</dd></div><div><dt>Отклики без ответа</dt><dd>${waiting}</dd></div></dl>`:'';
+ const parent=r==='parent'?panel('Настройки доступа',note('Личные чаты не видны. Миру можно поставить на паузу в этом демо.')+note('Жалобы: '+state.reports.length)+toggle('pause',state.paused?'Снять паузу':'Поставить аккаунт на паузу')):'';
+ const list=jobs.map(j=>accountOrder(j,r)).sort((a,b)=>Number(b.next)-Number(a.next)).map(x=>x.row).join('');
+ const empty=isTeen(r)?`<div class="account-empty"><strong>Пока нет откликов</strong><p>Когда откликнешься, здесь будет видно, ответил ли заказчик.</p>${link('catalog','Смотреть задачи','btn')}</div>`:r==='client'?`<div class="account-empty"><strong>Пока нет заказов</strong><p>Размести задачу, чтобы получить первые отклики.</p>${link('new','Разместить заказ','btn')}</div>`:`<p class="account-empty">Пока нет заказов.</p>`;
+ const moderation=r==='mod'?panel('Офлайн-заказы на проверке',state.jobs.filter(j=>j.status==='review').map(j=>`<article class="card">${link('job/'+j.id,j.title)}${note(j.city+' · '+money(j.budget))}${toggle('publishOffline','Одобрить и опубликовать',j.id)}${form('rejectOffline',area('Причина отклонения','text',160)+btn('Отклонить','quiet'),j.id)}</article>`).join('')||note('Очередь пуста.'))+panel('Ручная проверка жалоб',state.reports.map(r=>note('Жалоба на задачу №'+r.id+' · '+r.status)+(r.status==='На проверке'?toggle('resolveReport','Проверено: нет нарушения',r.id):'')).join('')||note('Очередь пуста.')):'';
+ const bottom=`<aside class="account-tools">${toggle('logout','Выйти из роли')}<details><summary>Данные демо</summary>${note('Это удалит отклики, заказы и настройки на этом устройстве.')}${form('reset',btn('Сбросить тестовые данные','quiet'))}</details></aside>`;
+ return accountPage('Кабинет',identity+commands+totals+moderation+`<section class="account-orders"><h2>${r==='parent'?'Заказы Миры':'Заказы и отклики'}</h2>${list||empty}</section>`+parent+bottom);
+}
+function accountNotifications(){
+ if(!Object.hasOwn(roleNames,state.role))return login();
+ const items=notices();
+ return accountPage('Уведомления',`<section class="account-orders">${items.map(n=>`<a class="account-event${n.read?'':' is-unread'}" href="#job/${h(n.id)}"><span>${h(n.text)}</span>${n.read?'':'<span class="sr-only">Новое</span>'}</a>`).join('')||'<p class="account-empty">Пока нет уведомлений.</p>'}</section><div class="editor-actions">${items.some(n=>!n.read)?toggle('readNotifications','Отметить прочитанными'):''}${link('me','В кабинет','account-return')}</div>`);
 }
 function newJob(){
  if(state.role!=='client')return box('Разместить заказ',note('Выбери роль «Заказчик».')+link('login','Выбрать роль','btn'));
@@ -158,15 +191,15 @@ function works(){
 }
 function render(){
  const p=route();
- document.querySelector('.navlinks a:last-child').textContent=state.role?'Кабинет':'Войти';document.querySelector('.navlinks a:last-child').href=state.role?'#me':'#login';
+ document.querySelector('.navlinks a:last-child').textContent='Кабинет';document.querySelector('.navlinks a:last-child').href=state.role?'#me':'#login';
  document.querySelectorAll('.navlinks a').forEach((a,i)=>{const on=i===0?(p==='catalog'||p.startsWith('job/')):i===1?p==='works':['login','me','profile','notifications'].includes(p);if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
- const t=document.querySelector('[data-tab=account]');if(t){t.href=state.role?'#me':'#login';t.querySelector('span').textContent=state.role?'Кабинет':'Войти';}
+ const t=document.querySelector('[data-tab=account]');if(t){t.href=state.role?'#me':'#login';t.querySelector('span').textContent='Кабинет';}
  const active=p==='home'?'home':p==='works'?'works':p==='catalog'||p.startsWith('job/')||p==='new'?'catalog':['login','me','profile','notifications'].includes(p)?'account':'';
  const tabs=document.querySelector('.phone-tabs-inner');
  const idx=['home','catalog','works','account'].indexOf(active);
  if(tabs){tabs.dataset.active=String(idx);tabs.style.setProperty('--tab',Math.max(idx,0));}
  document.querySelectorAll('[data-tab]').forEach(a=>{if(a.dataset.tab===active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
- root.innerHTML=p==='login'?login():p==='me'?profile():p==='notifications'?(state.role?box('Уведомления',panel('События в этом браузере',notices().map(n=>`<p>${n.read?'':'• '}${link('job/'+n.id,n.text)}</p>`).join('')||note('Пока нет событий.'))+(notices().some(n=>!n.read)?toggle('readNotifications','Отметить прочитанными'):'')+link('me','В кабинет','backlink')):login()):p==='profile'?profileEdit():p==='new'?newJob():p==='works'?works():p==='privacy'?box('Конфиденциальность',note('Тестовые действия остаются в браузере. Не вводи реальные данные.')):p==='rules'?box('Правила и безопасность',note('Демо не отправляет SMS и не переводит деньги. Жалоба скрывает задачу только для подавшего жалобу.')):p.startsWith('job/')?detail(state.jobs.find(j=>j.id===p.split('/')[1])):catalog();
+ root.innerHTML=p==='login'?login():p==='me'?profile():p==='notifications'?accountNotifications():p==='profile'?profileEdit():p==='new'?newJob():p==='works'?works():p==='privacy'?box('Конфиденциальность',note('Тестовые действия остаются в браузере. Не вводи реальные данные.')):p==='rules'?box('Правила и безопасность',note('Демо не отправляет SMS и не переводит деньги. Жалоба скрывает задачу только для подавшего жалобу.')):p.startsWith('job/')?detail(state.jobs.find(j=>j.id===p.split('/')[1])):catalog();
 
 }
 function showRoute({animate=false,same=false,taskId=null,restoreFocus=false}={}){

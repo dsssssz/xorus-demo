@@ -12,3 +12,7 @@ XORUS implementation: original SVG artwork, no third-party UI snippets. The cata
 ## Motion and browsing iteration
 
 [Skiper Minimal Card Expand](https://skiper-ui.com/v1/skiper23) inspired the reversible transition from a task to its details; the demo uses native browser transitions and no third-party code. [Apple tab bar and sheet guidance](https://developer.apple.com/design/human-interface-guidelines/tab-bars) informed persistent labelled navigation. [Baymard's applied-filter overview](https://baymard.com/research-articles/how-to-design-applied-filters) informed removable filters above results. The showcase artwork is original demo material, not work from actual users. Existing order and review data remain local.
+
+## Account and profile
+
+[Linear My Issues](https://linear.app/docs/my-issues) and [Linear profile settings](https://linear.app/docs/profile) inform the separation of work from profile controls. The compact visible numbers draw on the [Fiverr dashboard](https://help.fiverr.com/hc/en-us/articles/360011653458-Freelancer-dashboard-for-web-and-mobile-app), without adding analytics or sales badges. Account rows prioritize the next action for the current role. Demo profile edits and appropriate role scopes are unchanged; parent view has no chat links.
