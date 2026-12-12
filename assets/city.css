@@ -1,0 +1,8 @@
+.city-modes{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.city-modes .btn[aria-pressed=true]{color:var(--white);background:var(--ink);border-color:var(--ink)}
+.city-pilot{color:var(--muted);font-size:.875rem;margin:0 0 11px}
+.local-unit{display:block;color:var(--muted);font-size:.75rem;font-weight:500;letter-spacing:0;text-align:right}
+.pilot-fields{padding:12px;min-width:0;border:1px solid var(--line);border-radius:5px;margin:10px 0}
+.pilot-fields legend{font-weight:600}
+.pilot-fields[hidden],form[data-action=create] label[hidden]{display:none}
+.pilot-check{display:flex;gap:8px;align-items:center;margin:10px 0}
