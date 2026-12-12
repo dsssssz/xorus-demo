@@ -1,8 +1,8 @@
 export const avatarOptions=Object.freeze({
  initials:{label:'Инициалы',glyph:''},orbit:{label:'Орбита',glyph:'◎'},flash:{label:'Искра',glyph:'✳'},wave:{label:'Волна',glyph:'≋'},form:{label:'Форма',glyph:'◒'}
 });
-const defaults={teen:'Мира',client:'Студия Линия',parent:'Родитель Миры',mod:'Модератор'};
-const defaultAvatars={teen:'orbit',client:'form',parent:'wave',mod:'flash'};
+const defaults={teen:'Мира',teen2:'Алекс',client:'Студия Линия',parent:'Родитель Миры',mod:'Модератор'};
+const defaultAvatars={teen:'orbit',teen2:'flash',client:'form',parent:'wave',mod:'flash'};
 export const photoPattern=/^data:image\/(?:webp|png|jpeg);base64,[A-Za-z0-9+/=]+$/;
 export function nickValue(value){
  const clean=String(value??'').normalize('NFC').trim().replace(/ +/g,' ');
