@@ -12,7 +12,7 @@ try{const cached=JSON.parse(sessionStorage.getItem(filterStorage)||'{}');
  if(cached&&typeof cached==='object')for(const k of ['cat','format','city','min','max','stack'])if(typeof cached[k]==='string')filter[k]=cached[k].slice(0,100);
 }catch{}
 const route=()=>location.hash.slice(1)||'home';
-let shown=route(),catalogTop=null,homeTop=0,frameId=0,resetCatalog=false;
+let shown=route(),catalogTop=null,homeTop=0,frameId=0,resetCatalog=false,taskOrigin=null;
 if('scrollRestoration' in history)history.scrollRestoration='manual';
 const y=()=>window.scrollY||0;
 function rememberPosition(){
@@ -55,15 +55,31 @@ const statuses={expired:'Срок принятия истёк',revision:'На д
 const testTask=(u)=>u.status==='open'&&!state.reports.some(r=>r.id===u.id&&r.by===state.role);
 const due=(d)=>new Intl.DateTimeFormat('ru-RU',{day:'numeric',month:'short'}).format(new Date(Date.now()+d*864e5));
 const quick=(j)=>form('apply',area('Как выполните задачу?','pitch')+(j.category==='bots'?field('Превью, если уже есть','preview','type="url" maxlength="250"'):'')+btn('Отправить отклик'),j.id);
-const card=(j)=>`<article class="card task-card"><div class="task-main"><p class="task-category">${h(cats[j.category])}</p><h3>${link('job/'+j.id,j.title)}</h3><div class="task-meta">${h(j.city||'Онлайн')} · До ${due(j.days)}</div></div><div class="task-side"><strong>${money(j.budget)}</strong><a class="task-arrow" href="#job/${h(j.id)}" aria-label="Подробнее: ${h(j.title)}"><svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M5 15 15 5M5 5h10v10"/></svg></a></div>${isTeen()&&j.status==='open'&&!applications()[j.id]?.sent&&!state.offers[j.id]?`<details class="quick"><summary>Быстрый отклик <span aria-hidden="true">+</span></summary>${quick(j)}</details>`:''}</article>`;
+const card=(j)=>`<article class="card task-card"><a class="task-open" data-motion="${h(j.id)}" href="#job/${h(j.id)}"><span class="task-main"><span class="task-category">${h(cats[j.category])}</span><strong class="task-title">${h(j.title)}</strong><span class="task-meta">${h(j.city||'Онлайн')} · До ${due(j.days)}</span></span><strong class="task-budget">${money(j.budget)}</strong></a>${isTeen()&&j.status==='open'&&!applications()[j.id]?.sent&&!state.offers[j.id]?`<details class="quick"><summary>Быстрый отклик <span aria-hidden="true">+</span></summary>${quick(j)}</details>`:''}</article>`;
+const samples=[
+ ['stage','Афиша «Школьная сцена»','Афиша для печати A3 и соцсетей'],
+ ['schedule','Бот книжного клуба','Расписание встреч и напоминания']
+];
+function showcase(more=false){
+ return `<section class="work-shelf" aria-labelledby="sample-title"><div class="work-shelf-head"><div><p>Демо-портфолио</p><h2 id="sample-title">Примеры работ</h2></div>${more?link('works','Смотреть работы'):''}</div><div class="work-grid">${samples.map(([image,title,caption])=>`<figure><img src="./assets/sample-${image}.svg" width="640" height="360" loading="lazy" decoding="async" alt=""><figcaption><strong>${h(title)}</strong><span>${h(caption)}</span></figcaption></figure>`).join('')}</div></section>`;
+}
+const filterNames={cat:v=>cats[v],format:v=>v==='online'?'Онлайн':'Офлайн',city:v=>v,min:v=>'От '+money(Number(v)),max:v=>'До '+money(Number(v)),stack:v=>v};
+function filterBar(criteria){
+ const applied=Object.entries(criteria).filter(([k,v])=>v&&Object.hasOwn(filterNames,k));
+ return `<div class="filter-toolbar"><button type="button" class="btn quiet filter-open" data-open-filters aria-haspopup="dialog"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14M7 3v4m6 1v4m-5 1v4"/></svg>Фильтры${applied.length?` <span aria-label="выбрано">${applied.length}</span>`:''}</button>${applied.length?`<div class="applied-filters" aria-label="Активные фильтры">${applied.map(([k,v])=>`<button type="button" class="filter-chip" data-remove-filter="${h(k)}"><span>${h(filterNames[k](v))}</span><span aria-hidden="true">×</span><span class="sr-only"> убрать</span></button>`).join('')}</div>`:''}</div><dialog class="filter-sheet" aria-labelledby="filter-title"><header><h2 id="filter-title">Фильтры</h2><button class="btn quiet" type="button" data-close-filters>Закрыть</button></header>${form('filter',`<div class="filters">${select('Категория','cat',{'':'Все направления',...cats},criteria.cat||'')}${select('Формат','format',{'':'Любой',online:'Онлайн',offline:'Офлайн'},criteria.format||'')}${field('Город','city','maxlength="35" value="'+h(criteria.city)+'"')}${select('Стек для ботов','stack',{'':'Любой',...Object.fromEntries(stack.map(x=>[x,x]))},criteria.stack||'')}${field('От, ₽','min','type="number" min="0" value="'+h(criteria.min)+'"')}${field('До, ₽','max','type="number" min="0" value="'+h(criteria.max)+'"')}</div><div class="filter-actions">${btn('Показать задачи')}<button class="btn quiet" type="button" data-clear-filters>Сбросить</button></div>`)}</dialog>`;
+}
 function catalog(){
- const criteria=route()==='home'?{}:filter;
+ const showHero=route()==='home',criteria=showHero?{}:filter;
  const jobs=state.jobs.filter(testTask).filter(j=>(!criteria.cat||j.category===criteria.cat)&&(!criteria.format||j.format===criteria.format)&&(!criteria.city||j.city?.toLowerCase().includes(criteria.city.toLowerCase()))&&(!criteria.min||j.budget>=+criteria.min)&&(!criteria.max||j.budget<=+criteria.max)&&(!criteria.stack||j.stack.includes(criteria.stack)));
- const featured=jobs.find(j=>j.id==='3');const showHero=route()==='home';
  const rail=Object.entries({'':'Все задачи',...cats}).map(([id,name])=>form('category',btn(name,(criteria.cat||'')===id?'current':'quiet'),id)).join('');
- return (showHero?hero:'')+`<section class="frame content catalog" id="catalog"><div class="catalog-top"><div><h2>Задачи</h2></div><span class="tag">${jobs.length} в каталоге</span></div><div class="category-rail" aria-label="Категории">${rail}</div><details class="filter-drawer"${Object.entries(criteria).some(([k,v])=>k!=='cat'&&v)?' open':''}><summary>Фильтры</summary>${form('filter',`<div class="filters">${select('Категория','cat',{'':'Все направления',...cats},criteria.cat)}${select('Формат','format',{'':'Любой',online:'Онлайн',offline:'Офлайн'},criteria.format)}${field('Город','city','value="'+h(criteria.city)+'"')}${field('От, ₽','min','type="number" min="0" value="'+h(criteria.min)+'"')}${field('До, ₽','max','type="number" min="0" value="'+h(criteria.max)+'"')}${select('Стек для ботов','stack',{'':'Любой',...Object.fromEntries(stack.map(x=>[x,x]))},criteria.stack)}${btn('Показать задачи')}</div>`)}${toggle('clear','Сбросить фильтры')}</details>${featured&&showHero?`<article class="editorial-card"><div class="editorial-art editorial-stage"><p>В фокусе / Дизайн и рисунки</p><div class="editorial-display">Школьная<br>сцена</div></div><div class="editorial-body"><div class="editorial-head"><h3>${link('job/3',featured.title)}</h3><strong>${money(featured.budget)}</strong></div><div class="editorial-bottom"><span class="editorial-meta">Онлайн · До ${due(featured.days)}</span>${link('job/3','Открыть')}</div></div></article>`:''}<div class="grid">${jobs.filter(j=>!(featured&&showHero&&j.id===featured.id)).map(card).join('')||(jobs.length?'':note('Таких задач пока нет.'))}</div></section>`;
+ const rows=(cards)=>`<div class="grid">${cards.map(card).join('')}</div>`;
+ return (showHero?hero:'')+`<section class="frame content catalog" id="catalog"><div class="catalog-top"><div><h2>Задачи</h2></div><span class="tag">${jobs.length} в каталоге</span></div><div class="category-rail" aria-label="Категории">${rail}</div>${filterBar(criteria)}${jobs.length?(showHero?rows(jobs.slice(0,4))+showcase(true)+rows(jobs.slice(4)):rows(jobs)):note('Таких задач пока нет.')}</section>`;
 }
 function login(){return box('Войти',panel('Выбери тестовую роль',note('Без SMS и регистрации. Чтобы сравнить два отклика, откликнись как Мира и Алекс на одну задачу, затем выбери заказчика.')+form('role',select('Роль','value',roleNames,state.role)+btn('Продолжить'))));}
+function taskDetailBox(j,body){
+ const hasOrigin=taskOrigin?.job===j.id;
+ return `<div class="frame content narrow task-detail"><a href="#catalog" class="backlink task-back" data-return-task>К задачам</a><header class="heading" data-motion="${h(j.id)}"><h1>${hasOrigin?`<button type="button" data-return-task class="task-collapse" title="Свернуть задачу">${h(j.title)}</button>`:h(j.title)}</h1></header>${flash?`<p class="flag" role="status">${h(flash)}</p>`:''}${body}</div>`;
+}
 function detail(j){
  if(!j)return box('Задача не найдена',link('catalog','К задачам'));
  if(state.reports.some(r=>r.id===j.id&&r.by===state.role))return box('Объявление скрыто для вас',link('catalog','К задачам'));
@@ -80,7 +96,7 @@ function detail(j){
  const chatCandidates=role==='client'?(o?[chosen]:attendees(j.id)):isTeen(role)?(!o||role===chosen?[role]:[]):[];
  if(!hidden)body+=chatCandidates.filter(thread=>applications(thread)[j.id]?.sent).map(thread=>panel('Чат',viewerIdentity(role==='client'?thread:'client')+(state.messages[thread==='teen'?j.id:j.id+':teen2']||[]).map(m=>`<p class="bubble">${h(roleNames[m.role])}: ${h(m.text)}</p>${m.flag&&isTeen(role)?'<p class="flag">Не передавай личные фото, адрес и контакты.</p>':''}`).join('')+form('message',`<input type="hidden" name="candidate" value="${thread}">`+area('Сообщение','text')+btn('Отправить'),j.id))).join('');
  if(!hidden&&(role==='client'||isTeen(role)))body+=panel('Безопасность',toggle('report','Пожаловаться и скрыть для себя',j.id));
- return box(j.title,link('catalog','← Все задачи','backlink task-back')+body);
+ return taskDetailBox(j,body);
 }
 function deal(j,o){
  const r=state.role,s=offerState(o),selected=r===person(o);let buttons='';
@@ -138,7 +154,7 @@ function newJob(){
  return box('Разместить заказ',panel('Что нужно сделать?',form('create',area('Что сделать','title',200)+field('Бюджет, ₽','budget','type="number" min="100" max="1000000" required')+field('Срок, дней','days','type="number" min="1" max="90" value="7" required')+select('Категория','category',cats)+select('Формат','format',{online:'Онлайн',offline:'Офлайн'})+field('Город для офлайн-заказа','city','maxlength="35"')+btn('Разместить заказ'))));
 }
 function works(){
- return box('Работы',panel('До трёх примеров',(state.works.length?viewerIdentity('teen'):'')+state.works.map(x=>note(x)).join('')+(state.role==='teen'&&state.works.length<3?form('work',field('Название тестовой работы','name','maxlength="75" required')+btn('Добавить пример')):note('Примеры видны в этом браузере.')))+panel('Отзывы после сделки',Object.entries(state.reviews).map(([id,text])=>reviewCard(id,text)).join('')||'<div class="review-empty"><strong>Пока отзывов нет</strong><p>После закрытия заказа здесь появится отзыв заказчика.</p></div>'));
+ return box('Работы',showcase()+panel('До трёх примеров',(state.works.length?viewerIdentity('teen'):'')+state.works.map(x=>note(x)).join('')+(state.role==='teen'&&state.works.length<3?form('work',field('Название тестовой работы','name','maxlength="75" required')+btn('Добавить пример')):note('Примеры видны в этом браузере.')))+panel('Отзывы после сделки',Object.entries(state.reviews).map(([id,text])=>reviewCard(id,text)).join('')||'<div class="review-empty"><strong>Пока отзывов нет</strong><p>После закрытия заказа здесь появится отзыв заказчика.</p></div>'));
 }
 function render(){
  const p=route();
@@ -146,13 +162,23 @@ function render(){
  document.querySelectorAll('.navlinks a').forEach((a,i)=>{const on=i===0?(p==='catalog'||p.startsWith('job/')):i===1?p==='works':['login','me','profile','notifications'].includes(p);if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
  const t=document.querySelector('[data-tab=account]');if(t){t.href=state.role?'#me':'#login';t.querySelector('span').textContent=state.role?'Кабинет':'Войти';}
  const active=p==='home'?'home':p==='works'?'works':p==='catalog'||p.startsWith('job/')||p==='new'?'catalog':['login','me','profile','notifications'].includes(p)?'account':'';
+ const tabs=document.querySelector('.phone-tabs-inner');
+ const idx=['home','catalog','works','account'].indexOf(active);
+ if(tabs){tabs.dataset.active=String(idx);tabs.style.setProperty('--tab',Math.max(idx,0));}
  document.querySelectorAll('[data-tab]').forEach(a=>{if(a.dataset.tab===active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
  root.innerHTML=p==='login'?login():p==='me'?profile():p==='notifications'?(state.role?box('Уведомления',panel('События в этом браузере',notices().map(n=>`<p>${n.read?'':'• '}${link('job/'+n.id,n.text)}</p>`).join('')||note('Пока нет событий.'))+(notices().some(n=>!n.read)?toggle('readNotifications','Отметить прочитанными'):'')+link('me','В кабинет','backlink')):login()):p==='profile'?profileEdit():p==='new'?newJob():p==='works'?works():p==='privacy'?box('Конфиденциальность',note('Тестовые действия остаются в браузере. Не вводи реальные данные.')):p==='rules'?box('Правила и безопасность',note('Демо не отправляет SMS и не переводит деньги. Жалоба скрывает задачу только для подавшего жалобу.')):p.startsWith('job/')?detail(state.jobs.find(j=>j.id===p.split('/')[1])):catalog();
 
 }
-function showRoute({animate=false,same=false}={}){
+function showRoute({animate=false,same=false,taskId=null,restoreFocus=false}={}){
  const current=route(),targetCatalog=resetCatalog,savedCatalogTop=catalogTop,savedHomeTop=homeTop;
  resetCatalog=false;shown=current;render();
+ const target=taskId?root.querySelector('[data-motion="'+taskId+'"]'):null;
+ if(target)target.style.viewTransitionName='xor-task';
+ if(taskId){
+  window.scrollTo(0,current==='catalog'?(savedCatalogTop||0):current==='home'?savedHomeTop:0);
+  if(restoreFocus)target?.focus({preventScroll:true});
+  else if(current.startsWith('job/'))root.querySelector('h1 button')?.focus({preventScroll:true});
+ }
  cancelAnimationFrame(frameId);
  const screen=current==='catalog'?root.querySelector('#catalog'):root.firstElementChild;
  if(animate&&screen)screen.classList.add('route-enter');
@@ -173,11 +199,46 @@ function go(next,message=''){
  if(route()===next){showRoute({same:true});flash='';}
  else location.hash=next;
 }
-window.addEventListener('hashchange',()=>{const changed=route()!==shown;showRoute({animate:changed});flash='';});
+function routeTransition(){
+ const next=route(),previous=shown,changed=next!==previous;
+ if(!changed)return;
+ const fromList=taskOrigin?.view===previous&&next==='job/'+taskOrigin?.job;
+ const toList=taskOrigin?.view===next&&previous==='job/'+taskOrigin?.job;
+ const id=fromList||toList?taskOrigin.job:null;
+ if(!id){if(!next.startsWith('job/'))taskOrigin=null;showRoute({animate:changed});flash='';return;}
+ root.querySelectorAll('[data-motion]').forEach(el=>{el.style.viewTransitionName=el.dataset.motion===id?'xor-task':'';});
+ const apply=()=>{
+  if(route()!==next){routeTransition();return;}
+  showRoute({same:true,taskId:id,restoreFocus:toList});
+  flash='';
+ };
+ if(document.startViewTransition&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.startViewTransition(apply);else apply();
+}
+window.addEventListener('hashchange',routeTransition);
 document.addEventListener('click',event=>{
+ if(event.defaultPrevented||event.button!==0||event.altKey||event.ctrlKey||event.metaKey||event.shiftKey)return;
+ const trigger=event.target.closest?.('button,[data-return-task]');
+ if(trigger?.hasAttribute('data-open-filters')){
+  const dialog=root.querySelector('.filter-sheet');
+  if(typeof dialog?.showModal==='function')dialog.showModal();else dialog?.setAttribute('open','');
+  return;
+ }
+ if(trigger?.hasAttribute('data-close-filters')){const dialog=trigger.closest('dialog');if(typeof dialog?.close==='function')dialog.close();else dialog?.removeAttribute('open');return;}
+ if(trigger?.hasAttribute('data-clear-filters')||trigger?.hasAttribute('data-remove-filter')){
+  const key=trigger.dataset.removeFilter;
+  if(key&&Object.hasOwn(filterNames,key))delete filter[key];else filter={};
+  try{sessionStorage.setItem(filterStorage,JSON.stringify(filter));}catch{}
+  resetCatalog=true;go('catalog');return;
+ }
+ if(trigger?.hasAttribute('data-return-task')&&'job/'+taskOrigin?.job===route()){
+  event.preventDefault();history.back();return;
+ }
  const a=event.target.closest?.('a');
- if(!a||event.defaultPrevented||event.button!==0||event.altKey||event.ctrlKey||event.metaKey||event.shiftKey)return;
+ if(!a)return;
  const href=a.getAttribute('href');
+ if(a.matches('.task-open')&&['home','catalog'].includes(route())&&/^\d+$/.test(a.dataset.motion)){
+  taskOrigin={job:a.dataset.motion,view:route()};
+ }
  if(href==='#main'){event.preventDefault();document.getElementById('main')?.focus();return;}
  if(href?.startsWith('#')||href==='/')rememberPosition();
  if(href==='#catalog'&&route()==='catalog'){event.preventDefault();rememberPosition();return;}
@@ -187,7 +248,7 @@ root.addEventListener('submit',async e=>{
  const f=e.target;if(!f.matches('form[data-action]'))return;e.preventDefault();
  const {action:a,id}=f.dataset,d=Object.fromEntries(new FormData(f)),j=state.jobs.find(j=>j.id===id),back=j?'job/'+id:'me',r=state.role;
  if(a==='reset'){if(confirm('Сбросить отклики и заказы на этом устройстве?')){state=initial();filter={};resetCatalog=true;try{sessionStorage.removeItem(filterStorage);}catch{}go('catalog');}return;}
- if(a==='filter'||a==='clear'||a==='category'){filter=a==='filter'?d:a==='category'?{cat:id}:{};resetCatalog=true;try{sessionStorage.setItem(filterStorage,JSON.stringify(filter));}catch{}go('catalog');return;}
+ if(a==='filter'||a==='clear'||a==='category'){filter=a==='filter'?d:a==='category'?{...(route()==='home'?{}:filter),cat:id}:{};resetCatalog=true;try{sessionStorage.setItem(filterStorage,JSON.stringify(filter));}catch{}go('catalog');return;}
  if(a==='role'&&Object.hasOwn(roleNames,d.value)){state.role=d.value;go('me');return;}
  if(a==='saveProfile'&&Object.hasOwn(roleNames,r)){
   const err=(message)=>{const el=f.parentElement?.querySelector('#profile-error');if(el){el.textContent=message;el.hidden=false;}};

@@ -8,3 +8,7 @@
 - [Jakub Krehel: interface skills](https://github.com/jakubkrehel/skills) — reference for motion and interaction polish. Use short transitions, no motion required to understand an action, and respect reduced-motion preferences.
 
 XORUS implementation: original SVG artwork, no third-party UI snippets. The catalog prioritizes task title, budget, format and deadline; an offer prioritizes amount, recipient, time and the next action. No decoration inside workflow forms. Keep 44px key controls, test 320 and 390px mobile widths, and run through the workflow, not just the landing page.
+
+## Motion and browsing iteration
+
+[Skiper Minimal Card Expand](https://skiper-ui.com/v1/skiper23) inspired the reversible transition from a task to its details; the demo uses native browser transitions and no third-party code. [Apple tab bar and sheet guidance](https://developer.apple.com/design/human-interface-guidelines/tab-bars) informed persistent labelled navigation. [Baymard's applied-filter overview](https://baymard.com/research-articles/how-to-design-applied-filters) informed removable filters above results. The showcase artwork is original demo material, not work from actual users. Existing order and review data remain local.

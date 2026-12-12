@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360">
+<defs><pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="#fff" stroke-opacity=".14"/></pattern></defs>
+<path fill="#242424" d="M0 0h640v360H0z"/><path fill="url(#grid)" d="M0 0h640v360H0z"/>
+<path d="M280 0v360M0 270h640" stroke="#606060"/>
+<g fill="#e7e7e2" font-family="DejaVu Sans,Arial,sans-serif"><text x="35" y="47" font-size="12" font-weight="700" letter-spacing="2">БОТ / РАСПИСАНИЕ</text><text x="34" y="139" font-size="41" font-weight="800" letter-spacing="-2">Книжный</text><text x="34" y="187" font-size="49" font-weight="800" letter-spacing="-3">клуб</text><text x="35" y="300" font-size="13">Ближайшие встречи</text><text x="35" y="323" font-size="13">и напоминания</text></g>
+<rect x="310" y="29" width="295" height="302" rx="15" fill="#eaeae7"/>
+<g fill="#272727" font-family="DejaVu Sans,Arial,sans-serif">
+<circle cx="343" cy="60" r="13"/><path d="M337 56h11v8h-11z" fill="#fff"/><path d="M342.5 55.5v9" stroke="#272727"/>
+<text x="365" y="65" font-size="15" font-weight="700">Бот книжного клуба</text>
+<path d="M311 85h293" stroke="#a4a4a2"/><rect x="336" y="103" width="244" height="88" rx="6" fill="#fff"/>
+<text x="350" y="126" font-size="12" font-weight="700">Следующая встреча</text><text x="350" y="151" font-size="19" font-weight="800">Суббота, 17:00</text><text x="350" y="173" font-size="12">Обсуждаем «Маленького принца»</text>
+<rect x="336" y="205" width="244" height="37" rx="5" fill="#303030"/><text x="458" y="228" font-size="12" text-anchor="middle" fill="#fff">Напомнить за час</text>
+<rect x="336" y="249" width="244" height="37" rx="5" fill="#d5d5d2"/><text x="458" y="272" font-size="12" text-anchor="middle">Посмотреть расписание</text>
+</g></svg>
