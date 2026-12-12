@@ -60,7 +60,7 @@ function detail(j){
  if(!role)body+=link('login','Войти, чтобы откликнуться','btn');
  if(role==='teen'&&!ap?.sent)body+=panel(ap?'Черновик отклика':'Быстрый отклик',ap&&!state.verified?note('Черновик сохранён. Перед отправкой нужно тестовое согласие.')+toggle('verify','Подтвердить тестовое согласие',j.id):ap?note(ap.pitch)+toggle('sendDraft','Отправить сохранённый отклик',j.id):quick(j));
  if(ap?.sent)body+=panel('Отклик',note(ap.pitch)+(!o&&role==='client'?toggle('offer','Предложить условия',j.id):''));
- if(o)body+=deal(j,o);
+ if(o)body=deal(j,o)+body;
  if(ap?.sent&&['teen','client'].includes(role))body+=panel('Чат', viewerIdentity(role==='teen'?'client':'teen')+(state.messages[j.id]||[]).map(m=>`<p class="bubble">${h(roleNames[m.role])}: ${h(m.text)}</p>${m.flag&&role==='teen'?'<p class="flag">Не передавай личные фото, адрес и контакты.</p>':''}`).join('')+form('message',area('Сообщение','text')+btn('Отправить'),j.id));
  if(['teen','client'].includes(role))body+=panel('Безопасность',toggle('report','Пожаловаться и скрыть для себя',j.id));
  return box(j.title,body+link('catalog','К задачам','backlink'));
@@ -77,9 +77,20 @@ function deal(j,o){
  if(r==='mod'&&s==='disputed')buttons=toggle('payout','Решение: выплата исполнителю',j.id)+toggle('refund','Решение: вернуть заказчику',j.id);
  if(r==='client'&&s==='paid'&&!state.reviews[j.id])buttons=form('review',area('Отзыв','text')+btn('Оставить отзыв'),j.id);
  const step=['sent','changes','accepted'].includes(s)?0:s==='active'?1:['delivered','hold','disputed'].includes(s)?2:3;
- const progress=`<ol class="deal-progress" aria-label="Этапы сделки">${['Условия','Работа','Проверка','Расчёт'].map((x,i)=>`<li${i===step?' aria-current="step"':i<step?' class="done"':''}>${x}</li>`).join('')}</ol>`;
- const cost=`<dl class="deal-price"><dt>Исполнителю</dt><dd>${money(j.budget)}</dd><dt>Тестовый сбор</dt><dd>${money(j.budget*.05)}</dd><dt>Всего с заказчика</dt><dd>${money(j.budget*1.05)}</dd></dl>`;
- return panel('Условия заказа',`<span class="tag deal-status">${statuses[s]}</span>`+progress+cost+(o.delivery?note(o.delivery):'')+(state.reviews[j.id]?note('Отзыв: '+state.reviews[j.id]):'')+buttons);
+ const phase=['Согласование','Выполнение','Приёмка','Завершение'][step];
+ const progress=`<ol class="deal-steps" aria-label="Этапы сделки">${['Условия','Работа','Проверка','Расчёт'].map((x,i)=>`<li${i===step?' aria-current="step"':i<step?' class="done"':''}><span aria-hidden="true">${i<step?'✓':i+1}</span>${x}</li>`).join('')}</ol>`;
+ const summary=`<dl class="offer-summary"><div><dt>Что нужно сделать</dt><dd>${h(j.title)}</dd></div><div><dt>Срок из объявления</dt><dd>${h(due(j.days))}</dd></div></dl>`;
+ const cost=`<details class="offer-cost"><summary>Из чего складывается оплата</summary><dl><dt>Исполнителю</dt><dd>${money(j.budget)}</dd><dt>Тестовый сбор</dt><dd>${money(j.budget*.05)}</dd><dt>Всего с заказчика</dt><dd>${money(j.budget*1.05)}</dd></dl></details>`;
+ const actual=o.delivery?`<div class="offer-delivery"><span>Что сдал исполнитель</span><p>${h(o.delivery)}</p></div>`:'';
+ return `<section class="offer-sheet" aria-labelledby="offer-title">
+ <header class="offer-mast"><div class="offer-top"><p class="eyebrow">Заказ / ${phase}</p><p class="offer-state"><span aria-hidden="true"></span>${statuses[s]}</p></div>
+ <div class="offer-head"><h2 id="offer-title">Условия заказа</h2><div class="offer-amount"><strong>${money(r==='client'?j.budget*1.05:j.budget)}</strong><span>${r==='client'?'Итого с заказчика':'За работу'}</span></div></div></header>
+ <div class="offer-body">${progress}${summary}${actual}${cost}${buttons?`<div class="offer-actions" aria-label="Действия по заказу">${buttons}</div>`:''}</div>
+ </section>${state.reviews[j.id]?panel('Отзыв о работе',reviewCard(j.id,state.reviews[j.id])):''}`;
+}
+function reviewCard(id,text){
+ const j=state.jobs.find(row=>row.id===id);
+ return `<article class="review-card"><header>${viewerIdentity('client')}<span class="review-tag">Заказ завершён</span></header><blockquote>${h(text)}</blockquote>${j?`<footer>${link('job/'+id,j.title)}</footer>`:''}</article>`;
 }
 const avatarView=(kind,nick,photo='')=>kind==='custom'?`<span class="avatar avatar-custom" aria-hidden="true"><img src="${h(photo)}" alt="" width="96" height="96"></span>`:`<span class="avatar avatar-${kind}" aria-hidden="true">${h(avatarOptions[kind]?.glyph||initials(nick))}</span>`;
 const viewerIdentity=(role)=>{
@@ -108,7 +119,7 @@ function newJob(){
  return box('Разместить заказ',panel('Что нужно сделать?',form('create',area('Что сделать','title',200)+field('Бюджет, ₽','budget','type="number" min="100" max="1000000" required')+field('Срок, дней','days','type="number" min="1" max="90" value="7" required')+select('Категория','category',cats)+select('Формат','format',{online:'Онлайн',offline:'Офлайн'})+field('Город для офлайн-заказа','city','maxlength="35"')+btn('Разместить заказ'))));
 }
 function works(){
- return box('Работы',panel('До трёх примеров',(state.works.length?viewerIdentity('teen'):'')+state.works.map(x=>note(x)).join('')+(state.role==='teen'&&state.works.length<3?form('work',field('Название тестовой работы','name','maxlength="75" required')+btn('Добавить пример')):note('Примеры видны в этом браузере.')))+panel('Отзывы после сделки',Object.values(state.reviews).map(note).join('')||note('Пока отзывов нет.')));
+ return box('Работы',panel('До трёх примеров',(state.works.length?viewerIdentity('teen'):'')+state.works.map(x=>note(x)).join('')+(state.role==='teen'&&state.works.length<3?form('work',field('Название тестовой работы','name','maxlength="75" required')+btn('Добавить пример')):note('Примеры видны в этом браузере.')))+panel('Отзывы после сделки',Object.entries(state.reviews).map(([id,text])=>reviewCard(id,text)).join('')||'<div class="review-empty"><strong>Пока отзывов нет</strong><p>После закрытия заказа здесь появится отзыв заказчика.</p></div>'));
 }
 function render(){
  const p=route();

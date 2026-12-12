@@ -153,3 +153,60 @@ button:disabled{opacity:.55;cursor:wait}
 }
 .avatar-line{display:flex;align-items:center;gap:10px;min-width:0;margin:4px 0 12px}
 .avatar-line .avatar{width:36px;flex:none;font-size:1.13rem}
+
+/* An offer is a handoff, not another settings form. */
+.offer-sheet{border:1px solid #d5cec8;border-radius:25px;overflow:hidden;background:#fbfaf8;box-shadow:0 12px 36px #30201a0c;margin:0 0 15px}
+.offer-mast{padding:clamp(15px,4.2vw,29px);background:radial-gradient(ellipse at 86% 0%,#4c4540 0%,transparent 60%),#22201e;color:#f9f6f2}
+.offer-top,.offer-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.offer-top{align-items:center;margin-bottom:clamp(12px,4vw,27px);flex-wrap:wrap}
+.offer-top .eyebrow{margin:0;color:#d1c9c2;font-size:.62rem}
+.offer-state{display:inline-flex;align-items:center;gap:6px;margin:0;border:1px solid #ffffff3b;background:#ffffff0b;border-radius:99px;padding:4px 8px;font-size:.69rem;color:#fcf7f2;line-height:1.28}
+.offer-state span{width:5px;height:5px;flex:none;border-radius:50%;background:#ded3cb}
+.offer-head h2{margin:0;max-width:10ch;font-size:clamp(1.38rem,5vw,2.4rem);line-height:1.02;letter-spacing:-.06em}
+.offer-amount{display:grid;justify-items:end;gap:3px;text-align:right;white-space:nowrap;line-height:1.05}
+.offer-amount strong{font-size:clamp(1.42rem,5.1vw,2.75rem);letter-spacing:-.07em;font-weight:780;font-variant-numeric:tabular-nums}
+.offer-amount span{font-size:.72rem;color:#dad2cb}
+.offer-body{padding:clamp(14px,4.2vw,27px)}
+.deal-steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:0;list-style:none;margin:0 0 16px}
+.deal-steps li{position:relative;display:grid;gap:5px;font-weight:610;color:#615953;font-size:clamp(.65rem,2.6vw,.82rem);line-height:1.2}
+.deal-steps li:not(:last-child)::after{content:"";position:absolute;height:1px;background:#d7cfc9;top:11px;left:25px;right:0}
+.deal-steps li span{display:grid;place-items:center;width:22px;height:22px;background:#efebe6;border:1px solid #d5cbc3;border-radius:50%;font-size:.67rem}
+.deal-steps li[aria-current=step]{color:#25211f;font-weight:780}
+.deal-steps li[aria-current=step] span{background:#282320;border-color:#282320;color:#fff}
+.deal-steps .done span{color:#26211f;background:#e4dcd5}
+.offer-summary{display:grid;gap:8px;grid-template-columns:minmax(0,1fr) minmax(88px,.43fr);margin:0}
+.offer-summary>div,.offer-delivery{padding:9px 10px;border-radius:12px;background:#f1eeea}
+.offer-summary dt,.offer-delivery span{font-size:.73rem;color:#5e524a;line-height:1.15}
+.offer-summary dd,.offer-delivery p{margin:4px 0 0;font-size:.89rem;font-weight:620;line-height:1.25;overflow-wrap:anywhere}
+.offer-delivery{margin-top:8px}
+.offer-delivery p{white-space:pre-wrap}
+.offer-cost{margin-top:12px;border-top:1px solid #e7e0d9}
+.offer-cost summary{display:flex;align-items:center;justify-content:space-between;min-height:43px;cursor:pointer;font-size:.82rem;font-weight:650;color:#473d36;list-style:none}
+.offer-cost summary::-webkit-details-marker{display:none}
+.offer-cost summary::after{content:'+';font-size:1.15rem}
+.offer-cost[open] summary::after{content:'−'}
+.offer-cost dl{display:grid;grid-template-columns:1fr max-content;gap:5px 10px;margin:0;padding:9px 11px;background:#f2eee9;border-radius:11px;font-size:.79rem}
+.offer-cost dd{margin:0;text-align:right;font-weight:700}
+.offer-actions{display:grid;gap:7px;align-items:start;margin-top:8px}
+.offer-actions form{display:grid;gap:7px;margin:0}
+.offer-actions .btn{width:100%;min-height:48px;border-radius:14px;font-size:.9rem;font-weight:670}
+.offer-actions .btn.quiet,.offer-actions form[data-action=refund] .btn{background:transparent;color:#433932;border-color:#cfc4ba}
+.offer-actions .btn:hover{border-color:#66594f;background:#453b34;color:#fff}
+.offer-actions .btn.quiet:hover,.offer-actions form[data-action=refund] .btn:hover{background:#ede6df;color:#231c18}
+.offer-actions form[data-action=dispute]{order:20}
+.offer-actions form[data-action=payout] .btn{background:#e8e1da;color:#312822;border-color:#d6cabf}
+.offer-actions form[data-action=payout] .btn:hover{background:#ddd1c6}
+.review-card{position:relative;padding:14px 15px 11px;background:#f0ece7;border:1px solid #ded5ce;border-radius:17px;margin:0 0 10px}
+.review-card:last-child{margin-bottom:0}
+.review-card header{display:flex;align-items:center;justify-content:space-between;gap:7px;flex-wrap:wrap}
+.review-card .avatar-line{margin:0;font-size:.88rem}
+.review-card .avatar{width:33px}
+.review-tag{font-size:.7rem;font-weight:650;color:#4f453e;border:1px solid #cfc4ba;border-radius:999px;padding:2px 6px}
+.review-card blockquote{margin:10px 0;color:#2d2722;font-size:clamp(.97rem,3.8vw,1.14rem);line-height:1.45;overflow-wrap:anywhere;white-space:pre-wrap}
+.review-card footer{border-top:1px solid #dcd1c7;padding-top:7px;font-size:.75rem;color:#594b40}
+.review-card footer a{text-decoration:none}
+.review-card footer a:hover{text-decoration:underline}
+.review-empty{padding:12px;background:#f2eeea;border-radius:14px}
+.review-empty strong{font-size:.91rem}
+.review-empty p{margin:2px 0 0;color:#60564f;font-size:.83rem}
+@media(min-width:650px){.offer-summary>div,.offer-delivery{padding:13px 15px}.offer-actions{max-width:560px}.offer-actions:has(form[data-action=accept]){grid-template-columns:1fr 1fr}.review-card{padding:18px}}
