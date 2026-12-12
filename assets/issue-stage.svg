@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="510" viewBox="0 0 900 510" role="img" aria-labelledby="t">
+<title id="t">Пятый ряд: красно-чёрная театральная афиша</title>
+<defs><pattern id="grid" width="29" height="29" patternUnits="userSpaceOnUse"><path d="M29 0H0V29" fill="none" stroke="#fff" stroke-opacity=".15"/></pattern><pattern id="stipple" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".55" fill="#171412" opacity=".27"/></pattern><clipPath id="crop"><path d="M0 0h900v510H0z"/></clipPath><g id="seat"><rect width="31" height="16" rx="3" fill="none" stroke="currentColor"/><path d="M4 13h23" stroke="currentColor" opacity=".55"/></g></defs>
+<path fill="#b7332b" d="M0 0h900v510H0z"/>
+<g clip-path="url(#crop)">
+<path fill="url(#stipple)" d="M0 0h900v510H0z"/>
+<path d="M431 49h434M434 455h430" stroke="#151515" stroke-width="1.5"/>
+<g fill="none" stroke="#201818" color="#201818" transform="translate(472 69) rotate(-8 177 170)">
+<path d="M8 49q162-60 334 0M10 279q157 65 330 0M174 0v337" stroke-dasharray="3 7" opacity=".72"/>
+<g opacity=".8"><use href="#seat" x="48" y="71"/><use href="#seat" x="89" y="66"/><use href="#seat" x="130" y="63"/><use href="#seat" x="171" y="63"/><use href="#seat" x="212" y="65"/><use href="#seat" x="253" y="69"/><use href="#seat" x="294" y="78"/>
+<use href="#seat" x="37" y="102"/><use href="#seat" x="78" y="98"/><use href="#seat" x="119" y="96"/><use href="#seat" x="160" y="96"/><use href="#seat" x="201" y="97"/><use href="#seat" x="242" y="100"/><use href="#seat" x="283" y="105"/>
+<use href="#seat" x="25" y="134"/><use href="#seat" x="66" y="130"/><use href="#seat" x="107" y="128"/><use href="#seat" x="148" y="128"/><use href="#seat" x="189" y="129"/><use href="#seat" x="230" y="132"/><use href="#seat" x="271" y="137"/>
+<use href="#seat" x="16" y="168"/><use href="#seat" x="57" y="166"/><use href="#seat" x="98" y="165"/><use href="#seat" x="139" y="165"/><use href="#seat" x="180" y="167"/><use href="#seat" x="221" y="170"/><use href="#seat" x="262" y="175"/>
+<use href="#seat" x="10" y="202"/><use href="#seat" x="51" y="203"/><use href="#seat" x="92" y="205"/><use href="#seat" x="133" y="207"/><use href="#seat" x="174" y="209"/><use href="#seat" x="215" y="213"/><use href="#seat" x="256" y="218"/>
+<use href="#seat" x="21" y="235"/><use href="#seat" x="62" y="237"/><use href="#seat" x="103" y="240"/><use href="#seat" x="144" y="242"/><use href="#seat" x="185" y="245"/><use href="#seat" x="226" y="249"/>
+</g><circle cx="148.5" cy="215" r="32" fill="#1e1b1a"/><text x="149" y="221" fill="#f3ede8" stroke="none" font-family="monospace" font-size="18" text-anchor="middle" font-weight="700">05</text>
+</g>
+<path fill="#191919" d="M0 0h395l21 54v456H0z"/><path fill="url(#grid)" d="M0 0h395l21 54v456H0z"/>
+<g fill="#f2eeec" font-family="DejaVu Sans, Arial, sans-serif">
+<text x="37" y="54" font-size="13" font-weight="700" letter-spacing="3.1">ТЕАТР НА ЧЕТВЁРТОЙ</text>
+<text x="25" y="184" font-size="76" font-weight="900" letter-spacing="-6">ПЯТЫЙ</text><text x="24" y="278" font-size="105" font-weight="900" letter-spacing="-8">РЯД.</text>
+<path d="M37 319h326" stroke="#e5dedb"/>
+<text x="37" y="359" font-size="18" font-weight="700" letter-spacing="2">ОДИН ВЕЧЕР</text>
+<text x="37" y="390" font-size="13" letter-spacing="2">МАЛАЯ СЦЕНА</text>
+<text x="37" y="457" font-size="26" font-weight="800" letter-spacing="-1">19:00</text>
+</g>
+<g fill="#191919" font-family="monospace" font-size="13" font-weight="700"><text x="452" y="40">СХЕМА ЗАЛА / 01</text><text x="452" y="477">МЕСТО 05 · ПЯТЫЙ РЯД</text></g>
+</g></svg>

@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f2f2ef"><meta name="color-scheme" content="light">
+<title>XORUS — Работа на виду</title>
+<link rel="icon" href="./assets/xorus-icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="./assets/issue.css?v=1">
+<script src="./issue.js?v=1" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">К содержанию</a>
+<header class="wrap mast">
+<a class="logo" href="#home" aria-label="XORUS, на главную">
+<svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M1 3h5l4 4.5L14 3h5l-6.5 7L19 17h-5l-4-4.5L6 17H1l6.5-7z"/></svg>XORUS</a>
+<span class="motto" lang="en">No work, no story.</span>
+<a href="#tasks" class="mast-link">Все задачи</a>
+</header>
+<main id="main" class="wrap" tabindex="-1">
+<section id="view">
+<header class="intro">
+<p class="serial"><span>Выпуск 01</span><span>Первые заказы</span></p>
+<h1>Работа<br> на виду<span>.</span></h1>
+<p class="intro-line">Смотри, что сделали другие.<br> Выбирай, за что возьмёшься ты.</p>
+</header>
+<section class="spread" aria-label="Работа и новый заказ">
+<figure class="work">
+<button type="button" class="work-open" data-poster aria-label="Посмотреть афишу «Пятый ряд» крупнее"><img src="./assets/issue-stage.svg" width="900" height="510" alt="Красно-чёрная афиша «Пятый ряд» со схемой театрального зала"></button>
+<figcaption><div><small>01 / ПРИМЕР РАБОТЫ</small><strong>Афиша «Пятый ряд»</strong></div><span>Театр на Четвёртой</span></figcaption>
+</figure>
+<article class="feature">
+<div class="feature-kicker"><span>02 / НОВЫЙ ЗАКАЗ</span><span>От того же театра</span></div>
+<h2><a href="#task/print" data-task="print">Сверстать программу спектакля</a></h2>
+<div class="feature-terms"><strong>2 400 ₽</strong><span>Онлайн · 3 дня</span></div>
+<a class="button button-paper" href="#task/print" data-task="print">Открыть задачу</a>
+</article>
+</section>
+<section class="list" id="tasks" aria-label="Открытые задачи">
+<div class="list-title"><h2>Ещё задачи</h2><span>03 открыто</span></div>
+<a class="row" href="#task/bot" data-task="bot"><span class="row-num">01</span><span><strong>Бот для книжного клуба</strong><small>Автоматизация · 5 дней</small></span><b>3 500 ₽</b></a>
+<a class="row" href="#task/edit" data-task="edit"><span class="row-num">02</span><span><strong>Тизер выставки</strong><small>Монтаж · 4 дня</small></span><b>2 200 ₽</b></a>
+<a class="row" href="#task/cover" data-task="cover"><span class="row-num">03</span><span><strong>Две обложки для подкаста</strong><small>Иллюстрация · 3 дня</small></span><b>1 600 ₽</b></a>
+</section>
+</section>
+</main>
+<footer class="wrap foot"><span>XORUS / ПРОТОТИП</span><p>Работы, заказчики и суммы здесь вымышлены. Отклик не отправляется за пределы этого браузера.</p></footer>
+<dialog id="poster" aria-labelledby="poster-title"><div class="poster-top"><h2 id="poster-title">Афиша «Пятый ряд»</h2><form method="dialog"><button class="button" type="submit">Закрыть</button></form></div><img src="./assets/issue-stage.svg" width="900" height="510" alt="Красно-чёрная афиша «Пятый ряд» со схемой зала"></dialog>
+<noscript><p class="wrap">Чтобы открыть заказ и попробовать отклик, включи JavaScript.</p></noscript>
+</body></html>
