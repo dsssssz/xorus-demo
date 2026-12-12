@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="420" viewBox="0 0 640 420">
+<defs>
+<linearGradient id="glass" x1="0" x2="1" y1="0" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#f0e9e5"/><stop offset=".24" stop-color="#776e68"/><stop offset=".47" stop-color="#262323"/><stop offset=".76" stop-color="#100f0f"/><stop offset="1" stop-color="#817772"/></linearGradient>
+<linearGradient id="rim" x1="0" x2=".95" y1="0" y2="1"><stop stop-color="#fff5ec" stop-opacity=".85"/><stop offset=".34" stop-color="#a39991" stop-opacity=".34"/><stop offset=".64" stop-color="#7e7773" stop-opacity=".85"/><stop offset="1" stop-color="#e6d9cd" stop-opacity=".16"/></linearGradient>
+</defs>
+<g fill="none" transform="rotate(-27 334 207)">
+<ellipse cx="334" cy="207" rx="276" ry="153" stroke="#e0d9d5" stroke-opacity=".16" stroke-dasharray="2 8"/>
+<ellipse cx="334" cy="207" rx="241" ry="114" stroke="#bbb0aa" stroke-opacity=".24"/>
+<path fill="url(#glass)" fill-rule="evenodd" stroke="url(#rim)" stroke-width="1.7" d="M566 207c0 52-104 95-232 95s-232-43-232-95 104-95 232-95 232 43 232 95Zm-57 0c0-31-78-56-175-56s-175 25-175 56 78 56 175 56 175-25 175-56Z"/>
+<ellipse cx="334" cy="204" rx="196" ry="69" stroke="url(#rim)" stroke-width=".8"/>
+<ellipse cx="334" cy="204" rx="217" ry="84" stroke="url(#rim)" stroke-width=".9"/>
+<ellipse cx="334" cy="207" rx="94" ry="177" transform="rotate(74 334 207)" stroke="#d7cbc2" stroke-opacity=".24"/>
+<path d="M55 207H30M638 207h-25M334 54V33M334 381v-21" stroke="#d5cdca" stroke-opacity=".42"/>
+<circle cx="570" cy="128" r="3" fill="#ece3dd" fill-opacity=".72"/>
+</g></svg>
