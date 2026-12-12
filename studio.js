@@ -1,0 +1,272 @@
+import {brand,cats,stack,seed} from './data.js';
+import {avatarOptions,initials,makePhoto,nickValue,profileFor} from './profile.js?v=workflow1';
+document.title=brand+' · Демо';
+document.querySelectorAll('[data-brand]').forEach(node=>{node.textContent=brand;});
+const root=document.querySelector('#view'),hero=root.innerHTML, key='brand-interface-v1';
+const initial=()=>({role:'',verified:false,paused:false,jobs:seed.map(([title,budget,days,category,format,city,relation,stack],i)=>({id:''+(i+1),title,budget,days,category,format,city,relation,stack,status:'open'})),applications:{},offers:{},messages:{},reports:[],works:[],reviews:{},profiles:{},extraApplications:{},notifications:[]});
+let state=initial();try{state=JSON.parse(localStorage.getItem(key))||state;}catch{}
+state={...initial(),...state};
+const filterStorage='xorus-catalog-filters-v1';
+let filter={},flash='';
+try{const cached=JSON.parse(sessionStorage.getItem(filterStorage)||'{}');
+ if(cached&&typeof cached==='object')for(const k of ['cat','format','city','min','max','stack'])if(typeof cached[k]==='string')filter[k]=cached[k].slice(0,100);
+}catch{}
+const route=()=>location.hash.slice(1)||'home';
+let shown=route(),catalogTop=null,homeTop=0,frameId=0,resetCatalog=false;
+if('scrollRestoration' in history)history.scrollRestoration='manual';
+const y=()=>window.scrollY||0;
+function rememberPosition(){
+ if(route()!==shown)return;
+ if(shown==='catalog')catalogTop=y();
+ if(shown==='home'){
+  homeTop=y();
+  const catalog=document.getElementById('catalog');
+  if(catalog&&!Object.values(filter).some(Boolean)&&catalog.getBoundingClientRect().top<=24)catalogTop=y();
+ }
+}
+window.addEventListener('scroll',rememberPosition,{passive:true});
+
+const save=()=>{try{localStorage.setItem(key,JSON.stringify(state));}catch{}};
+const consent=(r)=>r==='teen2'?state.extraVerified:state.verified;
+const roleNames={teen:'Исполнитель · Мира',teen2:'Исполнитель · Алекс',client:'Заказчик',parent:'Родитель',mod:'Модератор'};
+const isTeen=(r=state.role)=>r==='teen'||r==='teen2';
+const person=(o)=>o?.candidate||'teen';
+const applications=(r=state.role)=>r==='teen2'?state.extraApplications:state.applications;
+const attendees=(id)=>['teen','teen2'].filter(r=>applications(r)[id]?.sent);
+const notices=()=>state.notifications.filter(n=>n.role===state.role);
+const notify=(role,id,text)=>state.notifications.unshift({role,id,text,read:false});
+const hour=3600000, now=()=>Date.now();
+const offerState=(o)=>o?.status==='sent'&&o.deadline&&o.deadline<=now()?'expired':o?.status;
+const validURL=(raw)=>{try{const u=new URL(String(raw).trim());return u.protocol==='https:'&&!u.username&&!u.password?u.href:'';}catch{return '';}};
+const deliveryView=(o)=>{const entry=o.deliveries?.at(-1),url=validURL(entry?.url);return entry||o.delivery?`<div class="offer-delivery"><span>Что сдал исполнитель</span><p>${h(entry?.text||o.delivery)}</p>${url?`<a href="${h(url)}" target="_blank" rel="noopener noreferrer">Открыть файл или результат ↗</a>`:''}</div>`:'';};
+const h=(s)=>String(s??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
+const money=(n)=>new Intl.NumberFormat('ru-RU',{maximumFractionDigits:2}).format(n)+' ₽';
+const link=(to,s,cls='')=>`<a href="#${to}" class="${cls}">${h(s)}</a>`;
+const note=(s)=>`<p class="note">${h(s)}</p>`;
+const btn=(s,cls='')=>`<button class="btn ${cls}">${h(s)}</button>`;
+const form=(action,body,id='')=>`<form data-action="${action}" data-id="${id}">${body}</form>`;
+const toggle=(action,s,id='')=>form(action,btn(s,['logout','changes','report','clear','reset','dispute'].includes(action)?'quiet':''),id);
+const field=(label,n,a='')=>`<label>${label}<input name="${n}" ${a}></label>`;
+const area=(label,n,max=350)=>`<label>${label}<textarea name="${n}" maxlength="${max}" required></textarea></label>`;
+const select=(label,n,opts,val='')=>`<label>${label}<select name="${n}">${Object.entries(opts).map(([v,s])=>`<option value="${h(v)}"${v===val?' selected':''}>${h(s)}</option>`).join('')}</select></label>`;
+const panel=(title,body)=>`<section class="panel"><h2>${h(title)}</h2>${body}</section>`;
+const box=(title,body)=>`<div class="frame content narrow"><header class="heading"><h1>${h(title)}</h1></header>${flash?`<p class="flag" role="status">${h(flash)}</p>`:''}${body}</div>`;
+const statuses={expired:'Срок принятия истёк',revision:'На доработке',sent:'Условия предложены',changes:'Запрошены изменения',accepted:'Условия приняты',active:'В работе',delivered:'Результат отправлен',hold:'Окно спора · 24 часа',disputed:'Спор · выплата на паузе',paid:'Выплачено (демо)',refunded:'Возврат (демо)'};
+const testTask=(u)=>u.status==='open'&&!state.reports.some(r=>r.id===u.id&&r.by===state.role);
+const due=(d)=>new Intl.DateTimeFormat('ru-RU',{day:'numeric',month:'short'}).format(new Date(Date.now()+d*864e5));
+const quick=(j)=>form('apply',area('Как выполните задачу?','pitch')+(j.category==='bots'?field('Превью, если уже есть','preview','type="url" maxlength="250"'):'')+btn('Отправить отклик'),j.id);
+const card=(j)=>`<article class="card task-card"><div class="task-main"><p class="task-category">${h(cats[j.category])}</p><h3>${link('job/'+j.id,j.title)}</h3><div class="task-meta">${h(j.city||'Онлайн')} · До ${due(j.days)}</div></div><div class="task-side"><strong>${money(j.budget)}</strong><a class="task-arrow" href="#job/${h(j.id)}" aria-label="Подробнее: ${h(j.title)}"><svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M5 15 15 5M5 5h10v10"/></svg></a></div>${isTeen()&&j.status==='open'&&!applications()[j.id]?.sent&&!state.offers[j.id]?`<details class="quick"><summary>Быстрый отклик <span aria-hidden="true">+</span></summary>${quick(j)}</details>`:''}</article>`;
+function catalog(){
+ const criteria=route()==='home'?{}:filter;
+ const jobs=state.jobs.filter(testTask).filter(j=>(!criteria.cat||j.category===criteria.cat)&&(!criteria.format||j.format===criteria.format)&&(!criteria.city||j.city?.toLowerCase().includes(criteria.city.toLowerCase()))&&(!criteria.min||j.budget>=+criteria.min)&&(!criteria.max||j.budget<=+criteria.max)&&(!criteria.stack||j.stack.includes(criteria.stack)));
+ const featured=jobs.find(j=>j.id==='3');const showHero=route()==='home';
+ const rail=Object.entries({'':'Все задачи',...cats}).map(([id,name])=>form('category',btn(name,(criteria.cat||'')===id?'current':'quiet'),id)).join('');
+ return (showHero?hero:'')+`<section class="frame content catalog" id="catalog"><div class="catalog-top"><div><h2>Задачи</h2></div><span class="tag">${jobs.length} в каталоге</span></div><div class="category-rail" aria-label="Категории">${rail}</div><details class="filter-drawer"${Object.entries(criteria).some(([k,v])=>k!=='cat'&&v)?' open':''}><summary>Фильтры</summary>${form('filter',`<div class="filters">${select('Категория','cat',{'':'Все направления',...cats},criteria.cat)}${select('Формат','format',{'':'Любой',online:'Онлайн',offline:'Офлайн'},criteria.format)}${field('Город','city','value="'+h(criteria.city)+'"')}${field('От, ₽','min','type="number" min="0" value="'+h(criteria.min)+'"')}${field('До, ₽','max','type="number" min="0" value="'+h(criteria.max)+'"')}${select('Стек для ботов','stack',{'':'Любой',...Object.fromEntries(stack.map(x=>[x,x]))},criteria.stack)}${btn('Показать задачи')}</div>`)}${toggle('clear','Сбросить фильтры')}</details>${featured&&showHero?`<article class="editorial-card"><div class="editorial-art editorial-stage"><p>В фокусе / Дизайн и рисунки</p><div class="editorial-display">Школьная<br>сцена</div></div><div class="editorial-body"><div class="editorial-head"><h3>${link('job/3',featured.title)}</h3><strong>${money(featured.budget)}</strong></div><div class="editorial-bottom"><span class="editorial-meta">Онлайн · До ${due(featured.days)}</span>${link('job/3','Открыть')}</div></div></article>`:''}<div class="grid">${jobs.filter(j=>!(featured&&showHero&&j.id===featured.id)).map(card).join('')||(jobs.length?'':note('Таких задач пока нет.'))}</div></section>`;
+}
+function login(){return box('Войти',panel('Выбери тестовую роль',note('Без SMS и регистрации. Чтобы сравнить два отклика, откликнись как Мира и Алекс на одну задачу, затем выбери заказчика.')+form('role',select('Роль','value',roleNames,state.role)+btn('Продолжить'))));}
+function detail(j){
+ if(!j)return box('Задача не найдена',link('catalog','К задачам'));
+ if(state.reports.some(r=>r.id===j.id&&r.by===state.role))return box('Объявление скрыто для вас',link('catalog','К задачам'));
+ const ap=applications()[j.id],o=state.offers[j.id],role=state.role, chosen=person(o);
+ const hidden=j.status!=='open';
+ if(hidden&&!['client','mod'].includes(role))return box('Задача недоступна',link('catalog','К задачам'));
+ let body=`<dl class="job-facts"><div><dt>Бюджет</dt><dd>${money(j.budget)}</dd></div><div><dt>Формат</dt><dd>${h(j.city||'Онлайн')}</dd></div><div><dt>Срок</dt><dd>До ${due(j.days)}</dd></div><div><dt>Направление</dt><dd>${h(cats[j.category])}${j.stack.length?' · '+h(j.stack.join(', ')):''}</dd></div></dl>`;
+ if(hidden)body+=note(j.status==='review'?'Офлайн-заказ ждёт ручной проверки.':'Объявление отклонено: '+(j.moderationReason||'не подходит для публикации'));
+ if(!hidden&&!role)body+=link('login','Войти, чтобы откликнуться','btn');
+ if(!hidden&&isTeen(role)&&!ap?.sent&&!o)body+=panel(ap?'Черновик отклика':'Быстрый отклик',ap&&!consent(role)?note('Черновик сохранён. Перед отправкой нужно тестовое согласие.')+toggle('verify','Подтвердить тестовое согласие',j.id):ap?note(ap.pitch)+toggle('sendDraft','Отправить сохранённый отклик',j.id):quick(j));
+ if(isTeen(role)&&ap?.sent)body+=panel('Мой отклик',note(ap.pitch)+(o&&chosen!==role?note('Заказчик предложил условия другому исполнителю.'):''));
+ if(role==='client'&&attendees(j.id).length)body+=panel('Отклики · '+attendees(j.id).length,attendees(j.id).map(r=>{const candidate=applications(r)[j.id],url=validURL(candidate.preview),s=offerState(o);return `<article class="card">${viewerIdentity(r)}${note(candidate.pitch)}${url?`<p><a href="${h(url)}" target="_blank" rel="noopener noreferrer">Превью ↗</a></p>`:''}${!o||s==='expired'?form('offer',`<input type="hidden" name="candidate" value="${r}">`+btn('Предложить условия'),j.id):r===chosen?note('Выбран для заказа'):''}</article>`;}).join(''));
+ if(o&&(role==='client'||role==='mod'||role===chosen))body=deal(j,o)+body;
+ const chatCandidates=role==='client'?(o?[chosen]:attendees(j.id)):isTeen(role)?(!o||role===chosen?[role]:[]):[];
+ if(!hidden)body+=chatCandidates.filter(thread=>applications(thread)[j.id]?.sent).map(thread=>panel('Чат',viewerIdentity(role==='client'?thread:'client')+(state.messages[thread==='teen'?j.id:j.id+':teen2']||[]).map(m=>`<p class="bubble">${h(roleNames[m.role])}: ${h(m.text)}</p>${m.flag&&isTeen(role)?'<p class="flag">Не передавай личные фото, адрес и контакты.</p>':''}`).join('')+form('message',`<input type="hidden" name="candidate" value="${thread}">`+area('Сообщение','text')+btn('Отправить'),j.id))).join('');
+ if(!hidden&&(role==='client'||isTeen(role)))body+=panel('Безопасность',toggle('report','Пожаловаться и скрыть для себя',j.id));
+ return box(j.title,link('catalog','← Все задачи','backlink task-back')+body);
+}
+function deal(j,o){
+ const r=state.role,s=offerState(o),selected=r===person(o);let buttons='';
+ if(selected&&s==='sent')buttons=toggle('accept','Принять условия',j.id)+toggle('changes','Попросить изменить',j.id);
+ if(r==='client'&&s==='sent')buttons=toggle('expireOffer','Пропустить 24 часа (демо)',j.id);
+ if(r==='client'&&s==='changes')buttons=toggle('offer','Отправить обновлённые условия',j.id);
+ if(r==='client'&&s==='accepted')buttons=toggle('fund','Зарезервировать (демо)',j.id);
+ if(selected&&['active','revision'].includes(s))buttons=form('deliver',area('Что готово?','text')+field('Ссылка на результат','url','type="url" maxlength="500" placeholder="https://…"')+note('Только HTTPS. Для проверки используй тестовую ссылку, не личные данные.')+btn(s==='revision'?'Сдать повторно':'Сдать работу'),j.id);
+ if(r==='client'&&s==='delivered')buttons=toggle('approve','Принять работу',j.id)+((o.revisionCount||0)<1?(`<details class="revision-drawer"><summary>Запросить доработку</summary>${form('revision',area('Что нужно исправить?','text')+btn('Вернуть на доработку'),j.id)}</details>`):'');
+ if((r==='client'||selected)&&['delivered','revision','hold'].includes(s))buttons+=toggle('dispute','Открыть спор',j.id);
+ if(r==='client'&&s==='hold')buttons+=toggle('payout','Пропустить 24 часа (демо)',j.id);
+ if(r==='mod'&&s==='disputed')buttons=toggle('payout','Решение: выплата исполнителю',j.id)+toggle('refund','Решение: вернуть заказчику',j.id);
+ if(r==='client'&&s==='paid'&&!state.reviews[j.id])buttons=form('review',area('Отзыв','text')+btn('Оставить отзыв'),j.id);
+ const step=['sent','changes','accepted','expired'].includes(s)?0:['active','revision'].includes(s)?1:['delivered','hold','disputed'].includes(s)?2:3;
+ const phase=['Согласование','Выполнение','Приёмка','Завершение'][step];
+ const progress=`<ol class="deal-steps" aria-label="Этапы сделки">${['Условия','Работа','Проверка','Расчёт'].map((x,i)=>`<li${i===step?' aria-current="step"':i<step?' class="done"':''}><span aria-hidden="true">${i<step?'✓':i+1}</span>${x}</li>`).join('')}</ol>`;
+ const summary=`<dl class="offer-summary"><div><dt>Исполнитель</dt><dd>${h(profileFor(state,person(o)).nick)}</dd></div><div><dt>Срок задачи</dt><dd>${h(due(j.days))}</dd></div>${s==='sent'&&o.deadline?`<div><dt>Принять до</dt><dd>${h(new Date(o.deadline).toLocaleString('ru-RU',{dateStyle:'short',timeStyle:'short'}))}</dd></div>`:''}</dl>`;
+ const cost=`<details class="offer-cost"><summary>Из чего складывается оплата</summary><dl><dt>Исполнителю</dt><dd>${money(j.budget)}</dd><dt>Тестовый сбор</dt><dd>${money(j.budget*.05)}</dd><dt>Всего с заказчика</dt><dd>${money(j.budget*1.05)}</dd></dl></details>`;
+ const actual=deliveryView(o)+(s==='revision'?note('Запрос доработки: '+o.revisionText):'')+(s==='expired'?note('Работа не началась. Заказчик может отправить новое предложение.'):'');
+ return `<section class="offer-sheet" aria-labelledby="offer-title">
+ <header class="offer-mast"><div class="offer-top"><p class="eyebrow">Заказ / ${phase}</p><p class="offer-state"><span aria-hidden="true"></span>${statuses[s]}</p></div>
+ <div class="offer-head"><h2 id="offer-title">Условия заказа</h2><div class="offer-amount"><strong>${money(r==='client'?j.budget*1.05:j.budget)}</strong><span>${r==='client'?'Итого с заказчика':'За работу'}</span></div></div></header>
+ <div class="offer-body">${progress}${summary}${actual}${cost}${buttons?`<div class="offer-actions" aria-label="Действия по заказу">${buttons}</div>`:''}</div>
+ </section>${state.reviews[j.id]?panel('Отзыв о работе',reviewCard(j.id,state.reviews[j.id])):''}`;
+}
+function reviewCard(id,text){
+ const j=state.jobs.find(row=>row.id===id);
+ return `<article class="review-card"><header>${viewerIdentity('client')}<span class="review-tag">По завершённому заказу</span></header><blockquote>${h(text)}</blockquote>${j?`<footer>${link('job/'+id,j.title)}</footer>`:''}</article>`;
+}
+const avatarView=(kind,nick,photo='')=>kind==='custom'?`<span class="avatar avatar-custom" aria-hidden="true"><img src="${h(photo)}" alt="" width="96" height="96"></span>`:`<span class="avatar avatar-${kind}" aria-hidden="true">${h(avatarOptions[kind]?.glyph||initials(nick))}</span>`;
+const viewerIdentity=(role)=>{
+ const p=profileFor(state,role),kind=p.avatar==='custom'&&!p.shared?'initials':p.avatar;
+ return `<div class="avatar-line">${avatarView(kind,p.nick,p.photo)}<strong>${h(p.nick)}</strong></div>`;
+};
+function profileEdit(){
+ if(!state.role)return login();
+ const p=profileFor(state,state.role),opts={...avatarOptions,...(p.avatar==='custom'?{custom:{label:'Текущая фотография'}}:{})};
+ const views=Object.entries(opts).map(([v,{label}])=>`<label class="avatar-option"><input type="radio" name="avatar" value="${v}"${v===p.avatar?' checked':''} aria-label="${h(label)}">${avatarView(v,p.nick,p.photo)}<span class="avatar-label">${h(label)}</span></label>`).join('');
+ return box('Редактировать профиль',panel('Никнейм и аватар',`<p id="profile-error" class="flag" role="alert" hidden></p>${form('saveProfile',field('Никнейм','nick','value="'+h(p.nick)+'" minlength="2" maxlength="32" required autocomplete="nickname"')+`<fieldset class="avatar-field"><legend>Готовые аватары</legend><div class="avatar-options">${views}</div></fieldset>`+field('Свой аватар','photo','type="file" accept="image/jpeg,image/png,image/webp"')+`<label class="check"><input type="checkbox" name="share" value="1"${p.avatar!=='custom'||p.shared?' checked':''}><span>Показывать загруженный аватар другим</span></label>`+note('Используй иллюстрацию или картинку, которой можешь делиться. В демо изменения остаются в этом браузере.')+btn('Сохранить профиль'),'')}${link('me','Вернуться в кабинет','backlink')}`));
+}
+const profileCard=()=>{const p=profileFor(state,state.role);return `<section class="panel profile-card"><div class="profile-heading">${avatarView(p.avatar,p.nick,p.photo)}<div><p class="eyebrow">Демо-профиль</p><h2>${h(p.nick)}</h2><p class="profile-role">${h(roleNames[state.role])}</p></div></div><div class="profile-actions">${link('profile','Изменить профиль','btn')}${link('login','Сменить роль','btn quiet')}${state.role==='client'?link('new','Разместить заказ','btn quiet'):''}${toggle('logout','Выйти')}</div></section>`;};
+function profile(){
+ if(!state.role)return login();
+ const jobs=state.jobs.filter(j=>isTeen()?applications()[j.id]||state.offers[j.id]&&person(state.offers[j.id])===state.role:state.role==='parent'?state.applications[j.id]||state.offers[j.id]&&person(state.offers[j.id])==='teen':attendees(j.id).length||state.offers[j.id]||j.id.length>5);
+ const month=(stamp)=>new Date(stamp).toISOString().slice(0,7);
+ const paid=jobs.filter(j=>state.offers[j.id]?.status==='paid'&&month(state.offers[j.id]?.paidAt||now())===month(now())&&(!isTeen()||person(state.offers[j.id])===state.role)).reduce((n,j)=>n+j.budget,0);
+ const waiting=jobs.filter(j=>applications()[j.id]?.sent&&!state.offers[j.id]).length,active=jobs.filter(j=>['active','revision','delivered','hold','disputed'].includes(state.offers[j.id]?.status)&&(!isTeen()||person(state.offers[j.id])===state.role)).length;
+ const kpis=isTeen()?panel('За месяц',`<div class="dashboard-kpis"><div><strong>${waiting}</strong><p>Отклики без ответа</p></div><div><strong>${active}</strong><p>Заказы в работе</p></div><div><strong>${money(paid)}</strong><p>Получено за месяц</p></div></div>`):'';
+ const parent=state.role==='parent'?panel('Кабинет родителя',note('У демо-исполнителя 15 лет. Видны заказы, суммы, их статусы и число жалоб. Личные чаты не показываются.')+note('Жалобы: '+state.reports.length)+toggle('pause',state.paused?'Снять паузу':'Поставить аккаунт на паузу')):'';
+ const list=jobs.map(j=>state.role==='parent'?note(j.title+' · '+money(j.budget)+' · '+(statuses[state.offers[j.id]?.status]||'Отклик')):card(j)).join('');
+ return box('Кабинет',profileCard()+panel('Уведомления',link('notifications','Открыть уведомления ('+notices().filter(n=>!n.read).length+' новых)','btn quiet'))+kpis+parent+panel('Заказы и отклики',list||note('Здесь появятся твои отклики и заказы.'))+(state.role==='mod'?panel('Офлайн-заказы на проверке',state.jobs.filter(j=>j.status==='review').map(j=>`<article class="card">${link('job/'+j.id,j.title)}${note(j.city+' · '+money(j.budget))}${toggle('publishOffline','Одобрить и опубликовать',j.id)}${form('rejectOffline',area('Причина отклонения','text',160)+btn('Отклонить','quiet'),j.id)}</article>`).join('')||note('Очередь пуста.'))+panel('Ручная проверка жалоб',state.reports.map(r=>note('Жалоба на задачу №'+r.id+' · '+r.status)+(r.status==='На проверке'?toggle('resolveReport','Проверено: нет нарушения',r.id):'')).join('')||note('Очередь пуста.')):'')+panel('Данные на этом устройстве',form('reset',btn('Сбросить тестовые данные'))));
+}
+function newJob(){
+ if(state.role!=='client')return box('Разместить заказ',note('Выбери роль «Заказчик».')+link('login','Выбрать роль','btn'));
+ return box('Разместить заказ',panel('Что нужно сделать?',form('create',area('Что сделать','title',200)+field('Бюджет, ₽','budget','type="number" min="100" max="1000000" required')+field('Срок, дней','days','type="number" min="1" max="90" value="7" required')+select('Категория','category',cats)+select('Формат','format',{online:'Онлайн',offline:'Офлайн'})+field('Город для офлайн-заказа','city','maxlength="35"')+btn('Разместить заказ'))));
+}
+function works(){
+ return box('Работы',panel('До трёх примеров',(state.works.length?viewerIdentity('teen'):'')+state.works.map(x=>note(x)).join('')+(state.role==='teen'&&state.works.length<3?form('work',field('Название тестовой работы','name','maxlength="75" required')+btn('Добавить пример')):note('Примеры видны в этом браузере.')))+panel('Отзывы после сделки',Object.entries(state.reviews).map(([id,text])=>reviewCard(id,text)).join('')||'<div class="review-empty"><strong>Пока отзывов нет</strong><p>После закрытия заказа здесь появится отзыв заказчика.</p></div>'));
+}
+function render(){
+ const p=route();
+ document.querySelector('.navlinks a:last-child').textContent=state.role?'Кабинет':'Войти';document.querySelector('.navlinks a:last-child').href=state.role?'#me':'#login';
+ document.querySelectorAll('.navlinks a').forEach((a,i)=>{const on=i===0?(p==='catalog'||p.startsWith('job/')):i===1?p==='works':['login','me','profile','notifications'].includes(p);if(on)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
+ const t=document.querySelector('[data-tab=account]');if(t){t.href=state.role?'#me':'#login';t.querySelector('span').textContent=state.role?'Кабинет':'Войти';}
+ const active=p==='home'?'home':p==='works'?'works':p==='catalog'||p.startsWith('job/')||p==='new'?'catalog':['login','me','profile','notifications'].includes(p)?'account':'';
+ document.querySelectorAll('[data-tab]').forEach(a=>{if(a.dataset.tab===active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
+ root.innerHTML=p==='login'?login():p==='me'?profile():p==='notifications'?(state.role?box('Уведомления',panel('События в этом браузере',notices().map(n=>`<p>${n.read?'':'• '}${link('job/'+n.id,n.text)}</p>`).join('')||note('Пока нет событий.'))+(notices().some(n=>!n.read)?toggle('readNotifications','Отметить прочитанными'):'')+link('me','В кабинет','backlink')):login()):p==='profile'?profileEdit():p==='new'?newJob():p==='works'?works():p==='privacy'?box('Конфиденциальность',note('Тестовые действия остаются в браузере. Не вводи реальные данные.')):p==='rules'?box('Правила и безопасность',note('Демо не отправляет SMS и не переводит деньги. Жалоба скрывает задачу только для подавшего жалобу.')):p.startsWith('job/')?detail(state.jobs.find(j=>j.id===p.split('/')[1])):catalog();
+
+}
+function showRoute({animate=false,same=false}={}){
+ const current=route(),targetCatalog=resetCatalog,savedCatalogTop=catalogTop,savedHomeTop=homeTop;
+ resetCatalog=false;shown=current;render();
+ cancelAnimationFrame(frameId);
+ const screen=current==='catalog'?root.querySelector('#catalog'):root.firstElementChild;
+ if(animate&&screen)screen.classList.add('route-enter');
+ frameId=requestAnimationFrame(()=>{
+  if(route()!==current)return;
+  if(current==='catalog'){
+   const start=0;
+   window.scrollTo(0,!targetCatalog&&savedCatalogTop!==null?Math.max(start,savedCatalogTop):start);
+  }else if(current==='home')window.scrollTo(0,savedHomeTop);
+  else window.scrollTo(0,0);
+  if(!same&&animate&&current!=='catalog'&&current!=='home'){
+   const heading=root.querySelector('h1');if(heading){heading.tabIndex=-1;heading.focus({preventScroll:true});}
+  }
+ });
+}
+function go(next,message=''){
+ rememberPosition();flash=message;save();
+ if(route()===next){showRoute({same:true});flash='';}
+ else location.hash=next;
+}
+window.addEventListener('hashchange',()=>{const changed=route()!==shown;showRoute({animate:changed});flash='';});
+document.addEventListener('click',event=>{
+ const a=event.target.closest?.('a');
+ if(!a||event.defaultPrevented||event.button!==0||event.altKey||event.ctrlKey||event.metaKey||event.shiftKey)return;
+ const href=a.getAttribute('href');
+ if(href==='#main'){event.preventDefault();document.getElementById('main')?.focus();return;}
+ if(href?.startsWith('#')||href==='/')rememberPosition();
+ if(href==='#catalog'&&route()==='catalog'){event.preventDefault();rememberPosition();return;}
+ if(href==='/'||href==='#home'){event.preventDefault();if(route()==='home'){window.scrollTo(0,0);}else{homeTop=0;location.hash='home';}}
+});
+root.addEventListener('submit',async e=>{
+ const f=e.target;if(!f.matches('form[data-action]'))return;e.preventDefault();
+ const {action:a,id}=f.dataset,d=Object.fromEntries(new FormData(f)),j=state.jobs.find(j=>j.id===id),back=j?'job/'+id:'me',r=state.role;
+ if(a==='reset'){if(confirm('Сбросить отклики и заказы на этом устройстве?')){state=initial();filter={};resetCatalog=true;try{sessionStorage.removeItem(filterStorage);}catch{}go('catalog');}return;}
+ if(a==='filter'||a==='clear'||a==='category'){filter=a==='filter'?d:a==='category'?{cat:id}:{};resetCatalog=true;try{sessionStorage.setItem(filterStorage,JSON.stringify(filter));}catch{}go('catalog');return;}
+ if(a==='role'&&Object.hasOwn(roleNames,d.value)){state.role=d.value;go('me');return;}
+ if(a==='saveProfile'&&Object.hasOwn(roleNames,r)){
+  const err=(message)=>{const el=f.parentElement?.querySelector('#profile-error');if(el){el.textContent=message;el.hidden=false;}};
+  const nick=nickValue(d.nick);
+  if(!nick){err('Никнейм: от 2 до 32 символов. Подойдут буквы, цифры, пробелы, точка, дефис и подчёркивание.');return;}
+  const previous=profileFor(state,r),button=f.querySelector('button');
+  if(button?.disabled)return;
+  if(button)button.disabled=true;
+  try{
+   let avatar=Object.hasOwn(avatarOptions,d.avatar)?d.avatar:d.avatar==='custom'&&previous.photo?'custom':'initials';
+   let photo=avatar==='custom'?previous.photo:'';
+   if(d.photo?.size){photo=await makePhoto(d.photo);avatar='custom';}
+   if(state.role!==r||location.hash!=='#profile')return;
+   const next={...(state.profiles||{}),[r]:{nick,avatar,photo,shared:avatar==='custom'&&d.share==='1'}};
+   try{localStorage.setItem(key,JSON.stringify({...state,profiles:next}));}catch{err('Браузер не сохранил профиль. Проверь настройки хранилища или выбери готовый аватар.');return;}
+   state.profiles=next;go('me','Профиль сохранён.');
+  }catch(error){err(error instanceof Error?error.message:'Не удалось сохранить аватар.');}
+  finally{if(button)button.disabled=false;}
+  return;
+ }
+ if(a==='logout'){state.role='';go('catalog');return;}
+ if(a==='pause'&&r==='parent'){state.paused=!state.paused;go('me');return;}
+ if(a==='create'&&r==='client'){
+  if(!d.title?.trim()||!Object.hasOwn(cats,d.category)||!['online','offline'].includes(d.format)||!Number.isInteger(+d.days)||+d.days<1||+d.days>90||!Number.isFinite(+d.budget)||+d.budget<100||+d.budget>1e6){go('new','Проверь описание, категорию, формат, бюджет и срок.');return;}
+  if(/ночн.{0,8}смен|18\+|наркот|тяж[её]л.{0,10}груз|закладк/iu.test(d.title)){go('new','Публикация заблокирована: задача не подходит несовершеннолетним.');return;}
+  if(d.format==='offline'&&!d.city.trim()){go('new','Укажи город для офлайн-заказа.');return;}
+  const id=String(Math.max(Date.now(),...state.jobs.map(j=>Number(j.id)||0))+1),status=d.format==='offline'?'review':'open';
+  state.jobs.push({id,title:d.title.trim(),budget:+d.budget,days:+d.days,category:d.category,format:d.format,city:d.city.trim(),stack:[],status});
+  if(status==='review')notify('mod',id,'Офлайн-заказ на проверке: '+d.title.trim());
+  go('job/'+id,status==='review'?'Офлайн-заказ отправлен на проверку.':'Заказ опубликован в этом демо.');return;
+ }
+ if(a==='work'&&r==='teen'&&state.works.length<3){state.works.push(d.name.trim());go('works');return;}
+ if(a==='readNotifications'&&r){notices().forEach(n=>n.read=true);go('notifications');return;}
+ if(!j)return;
+ const o=state.offers[id],s=offerState(o),selected=r===person(o),ap=applications()[id],paused=r==='teen'&&state.paused;
+ if(a==='publishOffline'&&r==='mod'&&j.status==='review'){j.status='open';notify('client',id,'Офлайн-заказ опубликован: '+j.title);go('me');return;}
+ if(a==='rejectOffline'&&r==='mod'&&j.status==='review'&&d.text.trim()){j.status='rejected';j.moderationReason=d.text.trim();notify('client',id,'Офлайн-заказ отклонён: '+j.title);go('me');return;}
+ if(j.status!=='open')return;
+ if(a==='apply'&&isTeen(r)&&!ap?.sent&&!o){
+  if(paused){go(back,'Аккаунт на паузе.');return;}
+  if(!d.pitch?.trim()||d.preview&&!validURL(d.preview)){go(back,'Добавь описание и используй только HTTPS для превью.');return;}
+  applications()[id]={pitch:d.pitch.trim(),preview:d.preview||'',sent:!!consent(r)};
+  if(consent(r))notify('client',id,'Новый отклик: '+j.title);
+  go(back,consent(r)?'Отклик отправлен.':'Отклик сохранён как черновик.');return;
+ }
+ if(a==='verify'&&isTeen(r)&&!paused&&ap&&!o){if(r==='teen2')state.extraVerified=true;else state.verified=true;go(back,'Тестовое согласие подтверждено. Теперь можно отдельно отправить отклик.');return;}
+ if(a==='sendDraft'&&isTeen(r)&&consent(r)&&ap&&!ap.sent&&!paused&&!o){ap.sent=true;notify('client',id,'Новый отклик: '+j.title);go(back,'Отклик отправлен.');return;}
+ const thread=isTeen(r)?r:d.candidate;
+ if(a==='message'&&['teen','teen2'].includes(thread)&&(isTeen(r)||r==='client')&&(!o||person(o)===thread)&&applications(thread)[id]?.sent&&!paused&&d.text.trim()){
+  (state.messages[thread==='teen'?id:id+':teen2']||=[]).push({role:r,text:d.text.trim(),flag:/адрес|где жив[её]шь|скинь фото|номер телефона/iu.test(d.text)});
+  notify(r==='client'?thread:'client',id,'Новое сообщение: '+j.title);go(back);return;
+ }
+ if(a==='report'&&(r==='client'||isTeen(r))&&!state.reports.some(q=>q.id===id&&q.by===r)){state.reports.push({id,by:r,status:'На проверке'});notify('mod',id,'Жалоба требует проверки: '+j.title);go('catalog');return;}
+ if(a==='resolveReport'&&r==='mod'){for(const q of state.reports)if(q.id===id)q.status='Проверена';go('me');return;}
+ if(a==='offer'&&r==='client'&&(!s||['changes','expired'].includes(s))){
+  const candidate=s==='changes'?person(o):d.candidate;
+  if(attendees(id).includes(candidate)){
+   state.offers[id]={status:'sent',candidate,deadline:now()+24*hour};
+   notify(candidate,id,'Новые условия по заказу: '+j.title);
+  }
+ }
+ if(a==='expireOffer'&&r==='client'&&s==='sent'){o.deadline=now();notify(person(o),id,'Истёк срок принятия условий: '+j.title);}
+ if(a==='accept'&&selected&&s==='sent'&&!paused){o.status='accepted';notify('client',id,'Исполнитель принял условия: '+j.title);}
+ if(a==='changes'&&selected&&s==='sent'&&!paused){o.status='changes';notify('client',id,'Исполнитель попросил изменить условия: '+j.title);}
+ if(a==='fund'&&r==='client'&&s==='accepted'){o.status='active';notify(person(o),id,'Заказ начался: '+j.title);}
+ if(a==='deliver'&&selected&&['active','revision'].includes(s)&&!paused){
+  if(!d.text?.trim()||d.url&&!validURL(d.url)){go(back,'Опиши результат и укажи действующую ссылку HTTPS, если она нужна.');return;}
+  o.status='delivered';(o.deliveries||=[]).push({text:d.text.trim(),url:d.url?validURL(d.url):''});
+  notify('client',id,'Результат на проверке: '+j.title);
+ }
+ if(a==='revision'&&r==='client'&&s==='delivered'&&(o.revisionCount||0)<1&&d.text.trim()){
+  o.status='revision';o.revisionCount=(o.revisionCount||0)+1;o.revisionText=d.text.trim();
+  notify(person(o),id,'Запрошена доработка: '+j.title);
+ }
+ if(a==='approve'&&r==='client'&&s==='delivered'){o.status='hold';notify(person(o),id,'Работа принята, открыто окно спора: '+j.title);}
+ if(a==='dispute'&&(r==='client'||selected)&&['delivered','revision','hold'].includes(s)){o.status='disputed';notify('mod',id,'Открыт спор: '+j.title);notify(r==='client'?person(o):'client',id,'Выплата на паузе: '+j.title);}
+ if(a==='payout'&&((r==='client'&&s==='hold')||(r==='mod'&&s==='disputed'))){o.status='paid';o.paidAt=now();notify(person(o),id,'Тестовая выплата завершена: '+j.title);}
+ if(a==='refund'&&r==='mod'&&s==='disputed'){o.status='refunded';notify('client',id,'Тестовый возврат завершён: '+j.title);}
+ if(a==='review'&&r==='client'&&s==='paid'&&!state.reviews[id]&&d.text.trim()){state.reviews[id]=d.text.trim();notify(person(o),id,'Новый отзыв: '+j.title);}
+ go(back);
+});
+showRoute({same:true});
