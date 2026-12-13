@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#070708">
+  <meta name="color-scheme" content="dark">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex,nofollow">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'">
+  <title>XORUS · Задачи · Демо</title>
+  <meta name="description" content="Демо XORUS с вымышленными задачами. Фильтры и быстрый отклик без регистрации. Отклики остаются только в этой вкладке.">
+  <link rel="icon" href="../assets/xorus-icon.svg" type="image/svg+xml">
+  <link rel="preload" as="font" type="font/woff2" href="../assets/font/inter-cyrillic-wght-normal.woff2" crossorigin>
+  <link rel="preload" as="font" type="font/woff2" href="../assets/font/inter-latin-wght-normal.woff2" crossorigin>
+  <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./approved.css">
+  <script src="./app.js" defer></script>
+</head>
+<body>
+<header>
+  <div class="shell mast">
+    <div class="brand"><b>X</b>ORUS <small>ДЕМО</small></div>
+    <div class="finder"><label class="sr" for="query">Поиск задач</label><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10" cy="10" r="6"/><path d="m15 15 5 5"/></svg><input id="query" type="search" enterkeyhint="search" maxlength="100" autocomplete="off" placeholder="Поиск задач">
+      <div id="presets" hidden>
+        <p>Быстрый поиск</p>
+        <button data-preset="today">Срочно сегодня</button>
+        <button data-preset="python">Боты на Python</button>
+        <button data-preset="money">От 3 000 ₽</button>
+      </div>
+    </div>
+    <button id="create" class="primary desk" aria-haspopup="dialog">＋ Создать</button>
+  </div>
+</header>
+<main class="shell">
+  <div class="title"><h1>Задачи</h1><div class="view" aria-label="Вид ленты"><button type="button" data-mode="grid" aria-pressed="false" aria-label="Сетка">▦</button><button type="button" data-mode="list" aria-pressed="true" aria-label="Список">☰</button></div></div>
+  <div class="filters">
+    <div id="chips" role="group" aria-label="Категории"></div>
+    <div class="drop">
+      <button id="openfilters" aria-haspopup="dialog">Фильтры<span id="count"></span></button>
+    </div>
+  </div>
+  <div class="meta">
+    <span id="results" role="status"></span>
+    <span class="scope">Отклики только в этой вкладке</span>
+  </div>
+  <div class="applied"><div id="selected"></div></div>
+  <div id="feed" class="grid list"></div>
+  <noscript>Для просмотра демо включите JavaScript в браузере.</noscript>
+</main>
+<nav class="mobile" aria-label="Навигация"><button id="catalog" aria-current="page"><span><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="2"/><path d="M8 9h8M8 13h8"/></svg></span>Каталог</button><button id="search"><span><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="5.5"/><path d="m15 15 4 4"/></svg></span>Поиск</button><button id="mobile-create" class="plus"><span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span>Создать</button><button id="chats"><span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-8l-5 3v-3H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Z"/></svg></span>Чаты</button><button id="profile"><span><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3"/><path d="M5 20v-1a7 7 0 0 1 14 0v1"/></svg></span>Профиль</button></nav>
+<dialog id="drawer" aria-labelledby="sheet-title"></dialog>
+<dialog id="advanced" aria-labelledby="filter-title">
+  <div class="grip" aria-hidden="true"></div>
+  <div class="drawer-head"><h2 id="filter-title">Фильтры</h2><button data-close>Закрыть</button></div>
+  <div id="mobile-filters">
+    <div id="selectors">
+      <label><span>Цена</span><select id="price"><option value="">Любая</option><option value="3000">От 3 000 ₽</option><option value="5000">От 5 000 ₽</option></select></label>
+      <label><span>Срок</span><select id="due"><option value="">Любой</option><option value="1">Сегодня</option><option value="3">До 3 дней</option><option value="7">До недели</option></select></label>
+      <label><span>Сортировка</span><select id="sort"><option value="">Сначала новые</option><option value="high">По цене</option><option value="soon">По сроку</option></select></label>
+    </div>
+  </div>
+  <label>Инструмент<select id="stack"><option value="">Любой</option><option>Python</option><option>JS</option><option>Figma</option></select></label>
+  <label class="check"><input id="verified" type="checkbox"> Только с отметкой «Проверено»</label>
+  <button role="switch" aria-checked="false" id="online">Заказчики в сети</button>
+  <p class="hint">Все задачи, статусы и отметки вымышлены. В демо доступны только онлайн-задачи.</p>
+  <div class="filter-actions">
+    <button class="primary" id="show" data-close>Показать задачи</button>
+    <button id="reset" type="button">Сбросить фильтры</button>
+  </div>
+</dialog>
+</body>
+</html>
