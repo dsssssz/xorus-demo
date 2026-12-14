@@ -460,7 +460,7 @@ dialog .sheet-meta{margin-top:-33px;margin-bottom:15px;max-width:calc(100% - 6.5
 }
 
 
-.demo-line{color:#bcbcc3;font-size:12px;line-height:1.45;margin-block:10px}
+.new-job input,.new-job textarea,.new-job select{min-width:0;max-width:100%;font-size:16px}.new-job input[type=date]{width:100%;box-sizing:border-box}.new-job{padding-bottom:30px}.mine-text{white-space:pre-wrap;overflow-wrap:anywhere}.demo-line{color:#bcbcc3;font-size:12px;line-height:1.45;margin-block:10px}
 .catalog{padding-top:6px}.poster{width:100%;max-width:360px;display:block;border-radius:9px;margin:10px auto}
 .restart{display:block;margin-top:20px;padding:8px 0}.dashboard-section .btn{margin:8px 0 18px}.sheet-nav{touch-action:pan-x}.demo-line{overflow-wrap:anywhere}.dashboard-section{overflow-wrap:anywhere}.feed .card[hidden]{display:none!important}
 .filters{max-height:68dvh;overflow:auto}.reply-sent .btn{width:100%}.task-sheet{overflow-wrap:anywhere}
