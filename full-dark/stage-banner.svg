@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="104" viewBox="0 0 720 104">
+<defs><pattern id="dots" width="8" height="8" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="0.8" fill="#ffffff" opacity=".22"/></pattern></defs>
+<path fill="#d9d8d2" d="M0 0h720v104H0z"/>
+<path fill="#222222" d="M421 0h299v104H379z"/><path fill="url(#dots)" d="M421 0h299v104H379z"/>
+<g fill="none" stroke="#d9d8d2" opacity=".5"><circle cx="591" cy="52" r="31"/><circle cx="591" cy="52" r="45"/><circle cx="591" cy="52" r="59"/><circle cx="591" cy="52" r="73"/><circle cx="591" cy="52" r="89"/><path d="M460 52h230M591 0v104"/></g>
+<text x="35" y="66" fill="#191919" font-family="DejaVu Sans,Arial,sans-serif" font-size="35" font-weight="800" letter-spacing="2">СЦЕНА</text>
+</svg>
